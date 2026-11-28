@@ -110,3 +110,13 @@
 .calc.land .ex{font-size:28px;min-height:56px}
 .calc.land .rs{font-size:40px}
 .lcd,.ov.lc,.bt button{font-family:Lemonada,Cambria,"Times New Roman",serif}
+
+.fz{margin-left:auto;display:flex;gap:4px}
+.fz+.solar{margin-left:8px}
+.fz button{border:0;border-radius:7px;min-width:33px;height:23px;padding:0 6px;font:700 11.5px system-ui,Arial,sans-serif;color:#fff;background:#2d2f36;box-shadow:0 2px 0 #0b0b0d;cursor:pointer}
+.fz button:active{transform:translateY(2px);box-shadow:none}
+.ex{font-size:calc(22px*var(--fz,1))}
+.rs{font-size:calc(28px*var(--fz,1))}
+.rs:empty{display:none}
+.calc.land .ex{font-size:calc(28px*var(--fz,1))}
+.calc.land .rs{font-size:calc(40px*var(--fz,1))}
