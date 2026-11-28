@@ -1,6 +1,7 @@
 (function () {
     var MIN = 1250;
-    var seen = {};
+    var PRE = ['about', 'settings'];
+    var seen = { about: true, settings: true };
     var MAX = 15000;
     var current = null;
     var token = 0;
@@ -175,7 +176,11 @@
                 if (my === token) drop(current);
             }, 280);
         }
-        Promise.all([wait(MIN), fonts(), frames(), specific(id)]).then(function () {
+        var warm = id === 'home' ? PRE.map(function (p) {
+            var v = document.getElementById('v-' + p);
+            return Promise.all([specific(p), v ? images(v) : Promise.resolve()]);
+        }) : [];
+        Promise.all([wait(MIN), fonts(), frames(), specific(id)].concat(warm)).then(function () {
             return Promise.all([images(view), settle(view, 180, 5000)]);
         }).then(function () {
             return frames();

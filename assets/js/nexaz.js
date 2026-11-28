@@ -187,6 +187,7 @@
                 'Custom colour': 'لون مخصص',
                 'Delete subject': 'حذف القسم',
                 'None': 'بدون',
+                'Please choose a subject': 'اختر القسم أولاً',
                 'Cover from file': 'غلاف من محتوى الملف',
                 'Creating cover…': 'جارٍ إنشاء الغلاف…',
                 'Couldn’t create the cover': 'تعذّر إنشاء الغلاف',
@@ -1486,11 +1487,31 @@
             document.addEventListener('keydown', e => {
                 if (e.key === 'Escape') closePop()
             });
+            let adding = false;
             $('#bkF').onsubmit = async e => {
                 e.preventDefault();
+                if (adding) return;
+                adding = true;
+                const sb = $('#bkF button[type=submit]');
+                sb.disabled = true;
+                try {
+                    await addBookRun()
+                } finally {
+                    adding = false;
+                    sb.disabled = false
+                }
+            };
+            $('#bs').addEventListener('change', () => $('#bs').classList.remove('need'));
+            const addBookRun = async () => {
                 const t = $('#bt').value.trim();
                 let s = $('#bs').value;
                 if (!t) return;
+                if (s === '') {
+                    $('#bs').classList.add('need');
+                    $('#bs').focus();
+                    toast(tr('Please choose a subject'));
+                    return
+                }
                 {
                     const f0 = $('#bf').files[0];
                     if (!f0) {

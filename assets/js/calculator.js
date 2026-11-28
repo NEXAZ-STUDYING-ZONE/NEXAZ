@@ -35,6 +35,9 @@
     function run(root) {
 
         const $=s=>root.querySelector(s);
+        let fz=1;try{const q=parseFloat(localStorage.getItem('nexa.calc.fz.v1'));if(q>=.7&&q<=2.2)fz=q}catch(e){}
+        const setFz=q=>{fz=Math.max(.7,Math.min(2.2,Math.round(q*10)/10));$('#calc').style.setProperty('--fz',fz);try{localStorage.setItem('nexa.calc.fz.v1',String(fz))}catch(e){}};
+        $('#fzm').addEventListener('click',()=>setFz(fz-.1));$('#fzp').addEventListener('click',()=>setFz(fz+.1));setFz(fz);
         const rn=x=>{x=parseFloat((+x).toPrecision(10));return Object.is(x,-0)?0:x};
         let ang=0;const AN=["DEG","RAD","GRA"],ratio=()=>[Math.PI/180,1,Math.PI/200][ang];
         const vars={A:0,B:0,C:0,D:0,E:0,F:0,M:0,X:0,Y:0,Ans:0,PreAns:0};
@@ -398,10 +401,10 @@
          const used=[...new Set(s.match(/(?<![A-Za-z])[A-FXYM](?![A-Za-z])/g)||[])];
          if(!used.length||s.includes("="))return equals();
          gridScreen({title:"CALC",rows:used.length,cols:1,rl:used,data:used.map(v=>[isN(vars[v])?vars[v]:0]),back:closeOv,onDone:d=>{used.forEach((v,i)=>vars[v]=d[i][0]??0);closeOv();justEq=false;equals()}})}
-        function ac(){errState=null;ex="";cur=0;justEq=false;hidx=-1;engN=0;tog=false;mtog=false;$("#rs").textContent="0";draw()}
+        function ac(){errState=null;ex="";cur=0;justEq=false;hidx=-1;engN=0;tog=false;mtog=false;$("#rs").textContent="";draw()}
         function showRec(n){hidx=n;const h=hist[n];ex=h.e;cur=ex.length;justEq=true;engN=0;tog=false;mtog=false;lastV=h.v;$("#rs").innerHTML=h.h;lastTxt=h.t;draw()}
         function nav(d){if(errState||!hist.length)return;if(!justEq&&ex!=="")return;const n=hidx+(d>0?1:-1);if(n<-1||n>hist.length-1)return;
-         if(n===-1){hidx=-1;justEq=false;ex="";cur=0;$("#rs").textContent="0";draw();return}showRec(n)}
+         if(n===-1){hidx=-1;justEq=false;ex="";cur=0;$("#rs").textContent="";draw();return}showRec(n)}
         function dmsShow(){const v=lastV;if(typeof v!=="number"||!isFinite(v)||Math.abs(v)>=1e7)return;let t=Math.round(Math.abs(v)*360000)/100,d=Math.floor(t/3600);t-=d*3600;let m=Math.floor(t/60),sc=Math.round((t-m*60)*100)/100;if(sc>=60){sc=0;m++}if(m>=60){m=0;d++}$("#rs").textContent=(v<0?"-":"")+d+"°"+m+"′"+parseFloat(sc.toFixed(2))+"″"}
         function fact_(){if(!justEq||errState)return;const n=lastV;if(typeof n!=="number"||!(n>=1)||n%1||n>9999999999){errState="Math ERROR";return draw()}let t=n,f={};for(let d=2;d*d<=t;d++)while(t%d==0){f[d]=(f[d]||0)+1;t/=d}if(t>1)f[t]=(f[t]||0)+1;
          $("#rs").textContent=n===1?"1":Object.entries(f).map(([p,e])=>e>1?p+"^"+e:p).join("×")}
@@ -447,7 +450,7 @@
          const lo=j?1:0,arr=[];for(let n=lo;n<=lo+9;n++)arr.push(n);
          lcdScreen(j?"Sci 1~10":"Fix 0~9",arr,1,0,k=>{nf=[j?"sci":"fix",arr[k]];fin()},()=>setupSub(2),t=>String(t),j?undefined:d=>d)}
         const resScreen=(t,lines,back)=>lcdScreen(t,lines,1,0,()=>{},back,x=>x);
-        function setMode(m,force){if(m!==mode||force){hist=[];hidx=-1}mode=m;cmode=m==="cx";ex="";cur=0;justEq=false;$("#rs").textContent="0";$("#bt").hidden=m!=="bn";draw()}
+        function setMode(m,force){if(m!==mode||force){hist=[];hidx=-1}mode=m;cmode=m==="cx";ex="";cur=0;justEq=false;$("#rs").textContent="";$("#bt").hidden=m!=="bn";draw()}
         function setBase(i){bnBase=i;if(justEq)showRes(lastV);ind()}
 
         function gridScreen(o){openOv(o.title,()=>{});$("#ov").classList.add("lc");placeLc();ovNav={grid:{...o,r:0,c:0,buf:""},back:o.back||closeOv,n:0};gdraw()}
