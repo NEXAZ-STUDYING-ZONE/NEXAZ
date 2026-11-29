@@ -7066,3 +7066,80 @@
             })
         })();
 
+
+;
+(() => {
+    const strip = document.getElementById('ttStrip');
+    const grid = document.getElementById('ttGrid');
+    if (!strip || !grid || document.getElementById('ttDayBtn')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'tt-dd';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tt-dd-btn';
+    btn.id = 'ttDayBtn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<span class="tt-dd-t"><b></b><small></small></span><svg class="i"><use href="#i-cr"/></svg>';
+    strip.parentNode.insertBefore(wrap, strip);
+    wrap.appendChild(btn);
+    wrap.appendChild(strip);
+    const label = () => {
+        const h = grid.querySelector('.tt-day.sel .tt-h') || grid.querySelector('.tt-day.today .tt-h') || grid.querySelector('.tt-day .tt-h');
+        if (!h) return;
+        const b = h.querySelector('b'),
+            s = h.querySelector('small');
+        btn.querySelector('b').textContent = b ? b.textContent : '';
+        btn.querySelector('small').textContent = s ? s.textContent : '';
+    };
+    const setOpen = o => {
+        wrap.classList.toggle('open', o);
+        btn.setAttribute('aria-expanded', String(o))
+    };
+    btn.addEventListener('click', e => {
+        e.stopPropagation();
+        setOpen(!wrap.classList.contains('open'))
+    });
+    strip.addEventListener('click', e => {
+        if (e.target.closest('[data-sel]')) setOpen(false)
+    });
+    document.addEventListener('click', e => {
+        if (!wrap.contains(e.target)) setOpen(false)
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') setOpen(false)
+    });
+    new MutationObserver(label).observe(grid, {
+        childList: true
+    });
+    label();
+})();
+
+;
+(() => {
+    const nav = document.getElementById('nav');
+    if (!nav) return;
+    const center = () => {
+        const a = nav.querySelector('a.on, a.active, a[aria-current="page"]');
+        if (!a) return;
+        const n = nav.getBoundingClientRect(),
+            r = a.getBoundingClientRect();
+        const h = nav.scrollWidth > nav.clientWidth + 1,
+            v = nav.scrollHeight > nav.clientHeight + 1;
+        const dx = (r.left - n.left) - (n.width - r.width) / 2;
+        const dy = (r.top - n.top) - (n.height - r.height) / 2;
+        nav.scrollTo({
+            left: nav.scrollLeft + (h ? dx : 0),
+            top: nav.scrollTop + (v ? dy : 0),
+            behavior: 'smooth'
+        });
+    };
+    new MutationObserver(center).observe(nav, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'aria-current']
+    });
+    addEventListener('resize', center);
+    addEventListener('orientationchange', () => setTimeout(center, 250));
+    setTimeout(center, 300);
+})();
