@@ -10901,3 +10901,42 @@ nav#nav{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;touch-actio
 @media (max-width:640px) and (orientation:landscape){
 .app{padding-bottom:70px}
 }
+
+@media (max-width:680px) and (orientation:portrait){
+#nexa-opening .opening-intro{min-height:0;width:100%}
+#nexa-opening .opening-lockup{flex-direction:column;gap:4px}
+#nexa-opening .opening-mark-wrap{width:clamp(104px,34vw,164px)}
+#nexa-opening .opening-word-wrap{padding:2px 0 6px}
+#nexa-opening .opening-word{font-size:clamp(30px,10.5vw,50px);letter-spacing:.12em;text-indent:.12em;transform-origin:center}
+#nexa-opening .opening-tagline{margin-top:12px}
+#nexa-opening .welcome-content{padding:20px 16px 22px}
+#nexa-opening .welcome-portrait-wrap{width:clamp(96px,26vw,124px)}
+#nexa-opening .welcome-heading{font-size:clamp(22px,6.6vw,32px)}
+}
+
+@media (orientation:landscape) and (max-height:520px){
+#nexa-opening{padding:max(8px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+#nexa-opening .opening-intro{min-height:0}
+#nexa-opening .opening-lockup{flex-direction:row;gap:clamp(6px,2vw,16px)}
+#nexa-opening .opening-mark-wrap{width:clamp(84px,32vh,140px)}
+#nexa-opening .opening-word{font-size:clamp(28px,12vh,50px);letter-spacing:.12em;text-indent:.12em}
+#nexa-opening .opening-tagline{margin-top:8px}
+#nexa-opening .welcome-topline{margin-bottom:8px}
+#nexa-opening .welcome-brand img{width:64px;height:42px}
+#nexa-opening .welcome-content{grid-template-columns:auto minmax(0,1fr);gap:clamp(14px,3vw,28px);padding:12px 18px;border-radius:22px;text-align:start}
+#nexa-opening .welcome-portrait-wrap{width:clamp(76px,30vh,116px)}
+#nexa-opening .welcome-copy{text-align:start!important}
+#nexa-opening .welcome-kicker{margin-bottom:5px}
+#nexa-opening .welcome-heading{justify-content:flex-start;font-size:clamp(19px,7vh,30px)}
+#nexa-opening .welcome-message{margin:8px 0 10px;font-size:12px;line-height:1.5}
+#nexa-opening .welcome-cta{min-height:38px;width:min(100%,240px)}
+#nexa-opening .welcome-foot{display:none}
+}
+
+@media (max-width:640px){
+.main>.top::before,.main>.top::after{content:none!important;display:none!important}
+.main>.top>.brand,.main>.top>[class*="wordmark"],.main>.top>[class*="word"]{display:none!important}
+.top .user b{display:inline-block;max-width:min(34vw,130px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.top .user{gap:8px;padding-inline-end:12px;min-width:0}
+.top{gap:6px}
+}
