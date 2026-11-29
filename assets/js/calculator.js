@@ -302,6 +302,13 @@
          return seq("")}
         let ex="",cur=0,justEq=false,sh=false,alp=false,hyp=false,mem=null,tog=false,mtog=false,engN=0,engNow=0,ovw=false,errState=null,off=false,lastV=0,lastTxt="0",hidx=-1,hist=[],clip="";
         const SBI=["S","A","hyp","M","STO","RCL","CMPLX","BASE","MAT","VCT","TABLE","D","R","G","FIX","SCI","Math","▼","▲"];
+                function capAt(cx,cy){const el=$("#ex"),pre=mode==="tb"?"f(X)=":"",bs=bounds(ex);let best=cur,bd=1e12;for(const k of bs){el.innerHTML=pre+render(ex,k);const q=el.querySelector(".cur");if(!q)continue;const r=q.getBoundingClientRect(),dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2),d=dx*dx+dy*dy*2.5;if(d<bd){bd=d;best=k}}return best}
+        (()=>{const el=$("#ex");let drag=false,pend=0,px=0,py=0;
+         const go=()=>{pend=0;if(off||errState||!$("#ex .cur")&&!justEq)return;if(justEq){justEq=false;hidx=-1;engN=0;$("#rs").textContent="";cur=ex.length;draw()}cur=capAt(px,py);draw()};
+         el.style.touchAction="none";
+         el.addEventListener("pointerdown",e=>{if(off||errState)return;drag=true;try{el.setPointerCapture(e.pointerId)}catch(x){}px=e.clientX;py=e.clientY;go()});
+         el.addEventListener("pointermove",e=>{if(!drag)return;px=e.clientX;py=e.clientY;if(!pend)pend=requestAnimationFrame(go)});
+         const up=()=>{drag=false};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)})();
         function buildSb(){$("#sb").innerHTML=SBI.map(k=>'<i data-k="'+k+'">'+k+'</i>').join("")}
         function sbSet(){const on={S:sh,A:alp,hyp:hyp,M:!!vars.M,STO:mem==="sto",RCL:mem==="rcl",CMPLX:mode==="cx",BASE:mode==="bn",MAT:mode==="mx",VCT:mode==="vc",TABLE:mode==="tb",D:ang===0,R:ang===1,G:ang===2,FIX:nf[0]==="fix",SCI:nf[0]==="sci",Math:io<2,"▼":hidx>=0,"▲":hist.length>0&&hidx<hist.length-1};
          root.querySelectorAll("#sb i").forEach(e=>e.classList.toggle("on",!!on[e.dataset.k]));const bi=root.querySelector('#sb i[data-k="BASE"]');if(bi)bi.textContent=mode==="bn"?"BASE "+["d","h","b","o"][bnBase]:"BASE"}
