@@ -10803,3 +10803,37 @@ body.side-collapsed #nav a.on::before {
     unicode-bidi: plaintext;
     text-align: start
 }
+
+@media (max-width: 640px) {
+    .side {
+        position: fixed
+    }
+
+    .side .side-profile {
+        display: none
+    }
+
+    #nav {
+        gap: 0
+    }
+
+    #nav a {
+        width: auto;
+        flex: 1 1 0;
+        min-width: 0;
+        height: 44px
+    }
+
+    #nav a .i,
+    :root[data-theme="dark"] #nav a .i {
+        padding: 6px;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, .9)
+    }
+
+    #nav a.on .i,
+    :root[data-theme="dark"] #nav a.on .i {
+        background: rgba(255, 255, 255, .26);
+        color: #fff
+    }
+}
