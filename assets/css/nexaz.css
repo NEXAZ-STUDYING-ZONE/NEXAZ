@@ -10947,3 +10947,13 @@ nav#nav{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;touch-actio
 #nav::before,#nav::after,.side nav::before,.side nav::after{content:none!important;display:none!important}
 #nav>*:not(a){display:none!important}
 }
+
+@media (max-width:900px),(orientation:landscape) and (max-height:520px){
+.side .brand b,.side [class*="wordmark"],.side>b{display:none!important}
+.side::before,.side::after{content:""!important}
+#nav::before,#nav::after,.side nav::before,.side nav::after{content:none!important;display:none!important}
+#nav>*:not(a){display:none!important}
+}
+@media (max-width:640px){
+.side .brand,.side>.brand{display:none!important}
+}
