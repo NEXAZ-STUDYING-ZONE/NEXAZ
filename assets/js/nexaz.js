@@ -583,6 +583,7 @@
             }
             function route() {
                 resetPinchZoom();
+                if (document.body.classList.contains('nm-open')) closeNote();
                 const v = (location.hash.replace('#/', '') || 'home');
                 const id = $('#v-' + v) ? v : 'home';
                 curView = id;
