@@ -1,13 +1,13 @@
 :root {
     --nx-wm-font: Lemonada, Cairo, system-ui, sans-serif;
-    --nx-wm-grad: linear-gradient(90deg, #5b2ee0, #c026d3, #ff7a59, #f7c948, #c026d3, #5b2ee0);
-    --nx-wm-glow: rgba(192, 38, 211, .28);
+    --nx-wm-grad: linear-gradient(90deg, #0b5f55, #12a58f, #1cc9c0, #3ddc97, #12a58f, #0b5f55);
+    --nx-wm-glow: rgba(18, 165, 143, .30);
 }
 
 :root[data-theme="dark"],
 :root:not([data-theme="light"]) {
-    --nx-wm-grad: linear-gradient(90deg, #c4b5fd, #f0abfc, #fdba74, #fde68a, #f0abfc, #c4b5fd);
-    --nx-wm-glow: rgba(240, 171, 252, .30);
+    --nx-wm-grad: linear-gradient(90deg, #5eead4, #a7f3d0, #67e8f9, #fef3d6, #a7f3d0, #5eead4);
+    --nx-wm-glow: rgba(94, 234, 212, .32);
 }
 
 .brand b,
