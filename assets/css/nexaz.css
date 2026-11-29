@@ -10761,3 +10761,45 @@ body.side-collapsed #nav a.on::before {
     border-color: #ef4444 !important;
     box-shadow: 0 0 0 3px rgba(239, 68, 68, .2)
 }
+
+@media (min-width: 1101px) {
+    .hm-row {
+        align-items: stretch
+    }
+
+    .hm-card {
+        display: flex;
+        flex-direction: column;
+        height: 350px
+    }
+
+    .hm-card .hm-books,
+    .hm-card #hmTasks {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        align-content: start
+    }
+
+    .hm-card .hm-keep {
+        flex: none
+    }
+
+    .hm-books {
+        grid-template-columns: repeat(4, minmax(0, 150px));
+        justify-content: space-between
+    }
+}
+
+.hm-b .cover .bt {
+    display: none
+}
+
+.hm-b .cover {
+    justify-content: flex-end
+}
+
+.hm-bn {
+    unicode-bidi: plaintext;
+    text-align: start
+}
