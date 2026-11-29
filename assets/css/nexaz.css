@@ -10940,3 +10940,10 @@ nav#nav{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;touch-actio
 .top .user{gap:8px;padding-inline-end:12px;min-width:0}
 .top{gap:6px}
 }
+
+@media (max-width:640px) and (orientation:portrait){
+.side .brand,.side>.brand,.side [class*="wordmark"],.side>b,.side>span:not(.side-bg){display:none!important}
+.side::before,.side::after{content:""!important}
+#nav::before,#nav::after,.side nav::before,.side nav::after{content:none!important;display:none!important}
+#nav>*:not(a){display:none!important}
+}
