@@ -571,7 +571,18 @@
                 document.documentElement.dataset.theme = l ? 'light' : 'dark';
                 window.nxThemeColor && nxThemeColor()
             }
+            function resetPinchZoom() {
+                if (!window.visualViewport || window.visualViewport.scale <= 1.01) return;
+                const vp = document.querySelector('meta[name="viewport"]');
+                if (!vp) return;
+                const base = vp.getAttribute('content');
+                vp.setAttribute('content', base + ',maximum-scale=1,user-scalable=no');
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => vp.setAttribute('content', base));
+                });
+            }
             function route() {
+                resetPinchZoom();
                 const v = (location.hash.replace('#/', '') || 'home');
                 const id = $('#v-' + v) ? v : 'home';
                 curView = id;
