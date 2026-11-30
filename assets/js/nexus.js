@@ -504,8 +504,8 @@
                     if (r) {
                         r.style.setProperty('--p', pc);
                         $('#tkPct').textContent = pc + '%';
-                        $('#tkA').textContent = tot - dn;
-                        $('#tkD').textContent = dn;
+                        $('#tkActiveN').textContent = tot - dn;
+                        $('#tkDoneN').textContent = dn;
                         $('#tkTxt').textContent = dn + ' / ' + tot + ' ' + tr('Tasks completed');
                         $('#tkBar').style.width = pc + '%'
                     }
