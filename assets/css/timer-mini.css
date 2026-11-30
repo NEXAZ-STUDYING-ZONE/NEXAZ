@@ -203,15 +203,63 @@
 
 .fx-stage.fx-mini-float .fx-menu,
 .fx-stage.fx-mini-float .fx-music {
-  transform: scale(var(--mini-k, 1));
+  top: auto !important;
+  bottom: 8px;
+  left: 8px !important;
+  right: 8px;
+  inset-inline: 8px !important;
+  width: auto !important;
+  max-height: calc(100% - 52px) !important;
+  border-radius: 16px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .45);
 }
 
 .fx-stage.fx-mini-float .fx-menu {
-  transform-origin: top left;
-  max-height: calc((100% - 72px) / var(--mini-k, 1));
+  padding: 6px;
+}
+
+.fx-stage.fx-mini-float .fx-menu-h {
+  font-size: 10px;
+  padding: 2px 8px 4px;
+}
+
+.fx-stage.fx-mini-float .fx-menu button {
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 10px;
+}
+
+.fx-stage.fx-mini-float .fx-th {
+  width: 40px;
+  height: 26px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.fx-stage.fx-mini-float .fx-menu b {
+  font-size: 12px;
+}
+
+.fx-stage.fx-mini-float .fx-menu small {
+  font-size: 9.5px;
 }
 
 .fx-stage.fx-mini-float .fx-music {
-  transform-origin: top right;
-  max-height: calc((100% - 96px) / var(--mini-k, 1));
+  padding: 10px;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.fx-stage.fx-mini-float .fx-mt b {
+  font-size: 13px;
+}
+
+.fx-stage.fx-mini-float .fx-hint {
+  display: none;
+}
+
+.fx-stage.fx-mini-float .fx-st button {
+  font-size: 11px;
+  padding: 4px 9px;
+  min-height: 0;
 }
