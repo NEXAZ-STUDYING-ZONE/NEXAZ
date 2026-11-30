@@ -478,7 +478,20 @@
             const mq = t => !qv || t.toLowerCase().includes(qv) || tr(t).includes(qv);
 
             function render() {
-                $('#allTasks').innerHTML = S.tasks.slice().sort(tSort).filter(x => mq(x.t) && (flt === 'all' || (flt === 'done') === !!x.d)).map(x => taskRow(x, 1)).join('') || `<p style="color:var(--muted)">${tr(S.tasks.length?'Nothing found':'No tasks yet. Add your first task above.')}</p>`;
+                const fcn = {
+                    all: S.tasks.length,
+                    act: S.tasks.filter(x => !x.d).length,
+                    done: S.tasks.filter(x => x.d).length
+                };
+                $$('#flt .chip').forEach(c => {
+                    c.removeAttribute('data-t');
+                    c.innerHTML = tr({
+                        all: 'All',
+                        act: 'Active',
+                        done: 'Done'
+                    }[c.dataset.f]) + ' <b class="chip-n">' + fcn[c.dataset.f] + '</b>'
+                });
+                $('#allTasks').innerHTML = S.tasks.slice().sort(tSort).filter(x => mq(x.t) && (flt === 'all' || (flt === 'act' && !x.d) || (flt === 'done' && !!x.d))).map(x => taskRow(x, 1)).join('') || `<p style="color:var(--muted)">${tr(S.tasks.length?'Nothing found':'No tasks yet. Add your first task above.')}</p>`;
                 {
                     const hn = $('#tkHint'),
                         rb = $('#tkReset');
@@ -6800,7 +6813,7 @@
             const radio = (k, title, sub, u, cls) => '<button type="button" role="menuitemradio" aria-checked="' + (k === mode) + '" data-w="' + k + '"><i class="fx-th' + (cls || '') + '"' + (u ? ' style=\'background-image:url("' + u + '")\'' : '') + '></i><span><b>' + title + '</b><small>' + sub + '</small></span>' + CK + '</button>';
 
             function build() {
-                let h = '<div class="fx-menu-h">' + T('Background', 'الخلفية') + '</div>';
+                let h = '<div class="fx-menu-h">' + T('Background', 'الخلفية') + '<button type="button" class="fx-menu-x" data-a="close" aria-label="' + T('Close', 'إغلاق') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>';
                 ['cine', 'dawn', 'space', 'aurora', 'sunset'].forEach(k => {
                     const o = OPT[k];
                     h += radio(k, ar() ? o[1] : o[0], ar() ? o[3] : o[2], IMG[k], k === 'cine' ? ' cine' : '')
@@ -6815,7 +6828,7 @@
                 const full = customs.length >= MAX;
                 h += '<hr><button type="button" role="menuitem" data-a="imp"' + (full ? ' aria-disabled="true"' : '') + '><i class="fx-th">＋</i><span><b>' + T('Import image…', 'استيراد صورة…') + '</b><small>' + (full ? T('Limit reached', 'وصلت للحد الأقصى') : T('Saved on this device', 'تتحفظ على الجهاز')) + '</small></span></button><input class="fx-bg-file" type="file" accept="image/*" multiple>';
                 menu.innerHTML = h;
-                items = [...menu.querySelectorAll('button')]
+                items = [...menu.querySelectorAll('button:not(.fx-menu-x)')]
             }
 
             function place() {
@@ -7013,6 +7026,10 @@
                 }
                 const b = e.target.closest('button');
                 if (!b) return;
+                if (b.dataset.a === 'close') {
+                    close(1);
+                    return
+                }
                 if (b.dataset.w) {
                     apply(b.dataset.w);
                     close(1)

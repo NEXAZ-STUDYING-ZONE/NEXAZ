@@ -227,7 +227,7 @@
         function numStr(v,mode,k,eng){
          if(v===0)return eng>0||mode==="norm"?"0":mode==="fix"?(0).toFixed(k):(0).toFixed(k-1)+"×10^0";
          const neg=v<0,a=Math.abs(v);let t;
-         if(eng>0){const{d,e}=dg(a,10),ee=Math.floor(e/3)*3+3*(eng-1);t=place(d,e-ee+1)+(esym&&SI[ee]?SI[ee]:(ee?"×10^"+ee:""))}
+         if(eng>0){const{d,e}=dg(a,10),ee=e+3*(eng-1);t=place(d,e-ee+1)+(esym&&SI[ee]?SI[ee]:(ee?"×10^"+ee:""))}
          else if(mode==="fix"){if(a>=1e10)return numStr(v,"norm",2,0);const{d,e}=dg(a,15),pos=e+1+k;let N0;
           if(pos<0)N0=0n;else if(pos>=15)N0=BigInt(d+"0".repeat(pos-15));else N0=BigInt(d.slice(0,pos)||"0")+(d.charCodeAt(pos)>=53?1n:0n);
           let q=N0.toString().padStart(k+1,"0");t=k?q.slice(0,-k)+"."+q.slice(-k):q;if(N0===0n)return t}
