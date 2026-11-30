@@ -3750,6 +3750,8 @@
                     D.n = 0;
                     D.min = 0
                 }
+                let wantSound = false,
+                    pausedBySound = false;
                 let fm = 'f',
                     rem = D.f * 60,
                     end = 0,
@@ -3888,6 +3890,7 @@
                     window.__nxAwake && window.__nxAwake(run)
                 }
                 function mode(m) {
+                    pausedBySound = false;
                     clearInterval(tk);
                     run = false;
                     act = false;
@@ -3906,6 +3909,7 @@
                 }
 
                 function start() {
+                    pausedBySound = false;
                     if (run) return pause();
                     if (rem <= 0) rem = len(fm);
                     end = Date.now() + rem * 1000;
@@ -4358,7 +4362,6 @@
                         exitFS()
                     }
                 });
-                let wantSound = false;
                 let AC, MG, NB, bus, st, nodes = [],
                     aud = null,
                     pl = [],
@@ -4461,7 +4464,7 @@
                     if (!aud) {
                         aud = new Audio();
                         aud.addEventListener('ended', () => play(pi + 1));
-                        aud.addEventListener('play', () => ppI(false));
+                        aud.addEventListener('play', () => { ppI(false); onSoundPlay() });
                         aud.addEventListener('pause', () => { ppI(true); onSoundPause(aud) });
                         aud.addEventListener('error', soundFailed)
                     }
@@ -4591,6 +4594,7 @@
                         sa = new Audio();
                         sa.preload = 'none';
                         sa.addEventListener('pause', () => onSoundPause(sa));
+                        sa.addEventListener('play', () => onSoundPlay());
                         sa.addEventListener('error', () => {
                             console.warn('Sound source failed to load:', sa.src);
                             soundFailed()
@@ -4616,9 +4620,16 @@
                 let held = false;
                 const timerStopFromSound = () => {
                     wantSound = false;
-                    if (run) pause();
-                    else held = true;
+                    if (run) {
+                        pause();
+                        pausedBySound = true
+                    } else held = true;
                     renderSt()
+                };
+                const onSoundPlay = () => {
+                    if (!pausedBySound) return;
+                    pausedBySound = false;
+                    start()
                 };
                 const onSoundPause = el => {
                     if (!wantSound || !el.paused || el.ended) return;
@@ -4640,6 +4651,7 @@
                 function soundHold() {
                     clearTimeout(pvT);
                     wantSound = false;
+                    pausedBySound = false;
                     if (playing) {
                         saStop();
                         if (aud) aud.pause();
@@ -4657,6 +4669,7 @@
                 }
 
                 function setSt(id) {
+                    pausedBySound = false;
                     cur = id;
                     if (run) soundSync();
                     else {
