@@ -5681,7 +5681,7 @@
                 K.innerHTML = ts.map(x => `<div class="hm-t ${x.d?'done':''}"><button class="hm-chk" data-hid="${x.id}" role="checkbox" aria-checked="${!!x.d}" aria-label="${esc(tr(x.t))}">${ic('ck')}</button><span class="hm-tt"><b>${esc(tr(x.t))}</b><small>${tr(DIFF[x.p]||x.p)}</small></span>${x.d?`<span class="hm-ok">${tr('Completed')}</span>`:`<span class="hm-when"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${tr('Today')}</span>`}</div>`).join('') || `<p class="hm-empty">${tr('No tasks yet. Add your first task above.')}</p>`;
                 const n = (S.name || '').trim() || tr('Student'),
                     ar = S.lang === 'ar';
-                $('#hmKeep').innerHTML = `<span class="em">🏆</span><span><b>${ar?'كمّل يا '+esc(n)+'!':'Keep going, '+esc(n)+'!'}</b><small>${ar?'أنت بتبلي كويس!':'You’re doing great!'}</small></span>`
+                $('#hmKeep').innerHTML = `<span class="em">🏆</span><span><b>${ar?'كمّل يا ':'Keep going, '}<span class="nx-uname">${esc(n)}</span>!</b><small>${ar?'أنت بتبلي كويس!':'You’re doing great!'}</small></span>`
                 const hn = nxNow(),
                     hk = ymd(hn),
                     sv = (id, v) => {
