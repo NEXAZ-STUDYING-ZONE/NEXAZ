@@ -4358,6 +4358,7 @@
                         exitFS()
                     }
                 });
+                let wantSound = false;
                 let AC, MG, NB, bus, st, nodes = [],
                     aud = null,
                     pl = [],
@@ -4461,12 +4462,14 @@
                         aud = new Audio();
                         aud.addEventListener('ended', () => play(pi + 1));
                         aud.addEventListener('play', () => ppI(false));
-                        aud.addEventListener('pause', () => ppI(true))
+                        aud.addEventListener('pause', () => { ppI(true); onSoundPause(aud) });
+                        aud.addEventListener('error', soundFailed)
                     }
                     if (aud.src) URL.revokeObjectURL(aud.src);
                     aud.src = URL.createObjectURL(pl[pi].blob);
                     aud.volume = D.vol / 100;
                     aud.loop = !!D.rep;
+                    wantSound = true;
                     aud.play().catch(() => {});
                     pv3();
                     renderList()
@@ -4492,6 +4495,7 @@
                     if (s) play(+s.dataset.i);
                     if (d) {
                         await fx('readwrite', o => o.delete(+d.dataset.d));
+                        wantSound = false;
                         if (aud) aud.pause();
                         pi = 0;
                         await loadList()
@@ -4500,6 +4504,7 @@
                 $('#fxPp').onclick = () => {
                     if (!aud || !aud.src) return play(pi);
                     if (aud.paused) {
+                        wantSound = true;
                         aud.play().catch(() => {});
                         pv3()
                     } else aud.pause()
@@ -4539,6 +4544,7 @@
                 ppI(true);
 
                 function stopAll() {
+                    wantSound = false;
                     clearInterval(st);
                     clearTimeout(pvT);
                     playing = null;
@@ -4583,12 +4589,17 @@
                 function saPlay(id) {
                     if (!sa) {
                         sa = new Audio();
-                        sa.preload = 'none'
+                        sa.preload = 'none';
+                        sa.addEventListener('pause', () => onSoundPause(sa));
+                        sa.addEventListener('error', () => {
+                            console.warn('Sound source failed to load:', sa.src);
+                            soundFailed()
+                        })
                     }
                     sa.loop = true;
                     sa.volume = D.vol / 100;
                     sa.src = (window.NXPRE && NXPRE.url[id]) || SND_SRC[id];
-                    sa.onerror = () => console.warn('Sound source failed to load:', SND_SRC[id]);
+                    wantSound = true;
                     sa.play().catch(() => {})
                 }
 
@@ -4603,6 +4614,19 @@
                     }
                 }
                 let held = false;
+                const timerStopFromSound = () => {
+                    wantSound = false;
+                    if (run) pause();
+                    else held = true;
+                    renderSt()
+                };
+                const onSoundPause = el => {
+                    if (!wantSound || !el.paused || el.ended) return;
+                    timerStopFromSound()
+                };
+                const soundFailed = () => {
+                    if (wantSound) timerStopFromSound()
+                };
 
                 function soundSync() {
                     if (run) {
@@ -4615,6 +4639,7 @@
                 }
                 function soundHold() {
                     clearTimeout(pvT);
+                    wantSound = false;
                     if (playing) {
                         saStop();
                         if (aud) aud.pause();
@@ -4625,6 +4650,7 @@
 
                 function soundResume() {
                     held = false;
+                    wantSound = true;
                     if (cur === 'mine') {
                         if (aud) aud.play().catch(() => {})
                     } else if (sa) sa.play().catch(() => {})
