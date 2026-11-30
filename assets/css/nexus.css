@@ -2656,6 +2656,7 @@
             display: inline-block;
             max-width: 100%;
             color: #a4eee0;
+            font-family: 'Lemonada', Manrope, Alexandria, system-ui, sans-serif;
             font-weight: 800;
             overflow-wrap: anywhere;
             text-shadow: 0 4px 24px rgba(88, 216, 196, .13);
@@ -9061,6 +9062,7 @@ html.kb-open .nm-pop {
 @media (prefers-reduced-motion:reduce){.cc-frame:not(.cc-go) .cc-t{width:calc(var(--n) * 1ch)}.cc-frame:not(.cc-go) .cc-cur{opacity:1}.cc-go .cc-t,.cc-go .cc-cur,.cc-frame,.cc-dot{animation:none}}
 body.nx-sec-loading .nn-fab{display:none!important}
 a.user:hover{transform:translateY(-1px)}
+#uname,#sideName{font-family:'Lemonada',Manrope,Alexandria,system-ui,sans-serif}
 .side-profile{gap:11px;padding:10px 12px}
 .side-profile .profile-avatar{width:42px;height:42px;border-radius:14px;box-shadow:0 0 0 3px rgba(255,255,255,.75),0 6px 14px rgba(24,151,145,.28)}
 .side-profile .profile-meta b{font-size:13px}
