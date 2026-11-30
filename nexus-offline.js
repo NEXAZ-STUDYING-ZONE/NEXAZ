@@ -74,7 +74,7 @@ if (typeof window === 'undefined') {
     return out;
   };
 
-  async function syncShell(force) {
+  async function syncShell(force, progress) {
     const cache = await cacheOpen();
     const idx = indexUrl();
     const cachedIdx = force ? null : await cache.match(idx);
@@ -92,6 +92,7 @@ if (typeof window === 'undefined') {
     const seen = new Set(queue);
 
     for (let i = 0; i < queue.length; i++) {
+      if (progress) progress(i, queue.length);
       const url = queue[i];
       const hit = force ? null : await cache.match(url);
       let body, type, write;
@@ -119,6 +120,7 @@ if (typeof window === 'undefined') {
       }
     }
 
+    if (progress) progress(queue.length, queue.length);
     for (const w of writes) {
       if (w.write) await cache.put(w.url, new Response(w.body, { headers: { 'Content-Type': w.type } }));
     }
@@ -138,7 +140,9 @@ if (typeof window === 'undefined') {
     if (type === 'PRECACHE') {
       event.waitUntil(syncShell(false).catch(() => {}));
     } else if (type === 'REFRESH') {
-      event.waitUntil(syncShell(true).then(() => reply(true), () => reply(false)));
+      const src = event.source;
+      const prog = (done, total) => src && src.postMessage({ type: 'REFRESH_PROGRESS', done, total });
+      event.waitUntil(syncShell(true, prog).then(() => reply(true), () => reply(false)));
     }
   });
 } else {
@@ -177,7 +181,8 @@ if (typeof window === 'undefined') {
         label: 'آخر نسخة من الموقع',
         btn: 'جلب آخر نسخة',
         busy: 'جاري التحديث…',
-        ok: 'تم التحديث، سيُعاد تشغيل التطبيق',
+        reload: 'إعادة تحميل الصفحة',
+        ok: 'اكتمل التحديث. اضغط إعادة تحميل الصفحة لتطبيقه',
         fail: 'تعذّر التحديث، تأكد من الاتصال وحاول مجدداً'
       },
       en: {
@@ -186,7 +191,8 @@ if (typeof window === 'undefined') {
         label: 'Latest version of the site',
         btn: 'Fetch latest version',
         busy: 'Updating…',
-        ok: 'Updated. Restarting the app…',
+        reload: 'Reload page',
+        ok: 'Update complete. Press Reload to apply it.',
         fail: 'Update failed. Check your connection and try again.'
       }
     };
@@ -202,33 +208,53 @@ if (typeof window === 'undefined') {
         '<div class="set-hd"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></span>' +
         '<div><h3 id="nxOfflineT"></h3><p id="nxOfflineD"></p></div></div>' +
         '<div class="fld"><span id="nxOfflineL"></span><button type="button" class="btn ghost" id="nxOfflineB"></button></div>' +
+        '<div id="nxOfflineW" hidden style="margin:10px 0"><progress id="nxOfflineP" max="1" value="0" style="width:100%"></progress><span id="nxOfflinePct" style="font-size:.85em"></span></div>' +
         '<p id="nxOfflineM" aria-live="polite"></p>';
       grid.appendChild(card);
 
       const $ = id => card.querySelector('#' + id);
       const btn = $('nxOfflineB');
       const msg = $('nxOfflineM');
+      const wrap = $('nxOfflineW');
+      const bar = $('nxOfflineP');
+      const pct = $('nxOfflinePct');
       let texts = TEXT.en;
+
+      const idleLabel = () => btn.dataset.mode === 'reload' ? texts.reload : texts.btn;
 
       const paint = () => {
         texts = document.documentElement.lang === 'ar' ? TEXT.ar : TEXT.en;
         $('nxOfflineT').textContent = texts.title;
         $('nxOfflineD').textContent = texts.desc;
         $('nxOfflineL').textContent = texts.label;
-        if (!btn.disabled) btn.textContent = texts.btn;
+        if (!btn.disabled) btn.textContent = idleLabel();
       };
       paint();
       addEventListener('nexa:lang', paint);
 
+      const showProgress = (done, total) => {
+        const max = total || 1;
+        wrap.hidden = false;
+        bar.max = max;
+        bar.value = Math.min(done, max);
+        pct.textContent = Math.round(Math.min(done, max) / max * 100) + '%';
+      };
+
       btn.addEventListener('click', async () => {
+        if (btn.dataset.mode === 'reload') {
+          location.reload();
+          return;
+        }
         btn.disabled = true;
         btn.textContent = texts.busy;
         msg.textContent = '';
+        showProgress(0, 1);
         try {
           const reg = await navigator.serviceWorker.ready;
           if (!reg.active) throw new Error('no worker');
           reg.active.postMessage({ type: 'REFRESH' });
         } catch (e) {
+          wrap.hidden = true;
           btn.disabled = false;
           btn.textContent = texts.btn;
           msg.textContent = texts.fail;
@@ -236,12 +262,22 @@ if (typeof window === 'undefined') {
       });
 
       navigator.serviceWorker.addEventListener('message', event => {
-        if (!event.data || event.data.type !== 'REFRESH_DONE') return;
-        if (event.data.ok) {
+        const data = event.data || {};
+        if (data.type === 'REFRESH_PROGRESS') {
+          showProgress(data.done, data.total);
+          return;
+        }
+        if (data.type !== 'REFRESH_DONE') return;
+        if (data.ok) {
+          showProgress(1, 1);
           msg.textContent = texts.ok;
-          setTimeout(() => location.reload(), 800);
-        } else {
+          btn.dataset.mode = 'reload';
           btn.disabled = false;
+          btn.textContent = texts.reload;
+        } else {
+          wrap.hidden = true;
+          btn.disabled = false;
+          btn.dataset.mode = '';
           btn.textContent = texts.btn;
           msg.textContent = texts.fail;
         }
