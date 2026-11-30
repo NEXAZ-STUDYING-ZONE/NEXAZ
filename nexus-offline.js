@@ -1,0 +1,254 @@
+if (typeof window === 'undefined') {
+  const CACHE = 'nexus-app-v1';
+  const origin = self.location.origin;
+  const SKIP = /\/assets\/audio\//;
+
+  const hasAppFlag = u => {
+    try { return new URL(u).searchParams.has('app'); } catch (e) { return false; }
+  };
+  const isAppRequest = req => req.mode === 'navigate'
+    ? hasAppFlag(req.url)
+    : !!req.referrer && hasAppFlag(req.referrer);
+
+  const cacheOpen = () => caches.open(CACHE);
+  const indexUrl = () => new URL('index.html', self.registration.scope).href;
+
+  async function navigate(req) {
+    const cache = await cacheOpen();
+    const hit = await cache.match(indexUrl());
+    if (hit) return hit;
+    const res = await fetch(req);
+    if (res.ok) cache.put(indexUrl(), res.clone());
+    return res;
+  }
+
+  async function asset(req) {
+    const cache = await cacheOpen();
+    const hit = await cache.match(req.url);
+    if (hit) return hit;
+    const res = await fetch(req.url);
+    if (res.ok && res.status === 200) cache.put(req.url, res.clone());
+    return res;
+  }
+
+  const absUrl = (v, base) => {
+    if (!v || v.startsWith('#')) return null;
+    try {
+      const u = new URL(v, base);
+      if (u.origin !== origin) return null;
+      u.hash = '';
+      return u.href;
+    } catch (e) { return null; }
+  };
+
+  const htmlRefs = (html, base) => {
+    const out = [];
+    const re = /(?:src|href)="([^"]+)"/g;
+    let m;
+    while ((m = re.exec(html))) {
+      const u = absUrl(m[1], base);
+      if (u) out.push(u);
+    }
+    return out;
+  };
+
+  const cssRefs = (text, base) => {
+    const out = [];
+    const re = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
+    let m;
+    while ((m = re.exec(text))) {
+      const u = absUrl(m[2].trim(), base);
+      if (u) out.push(u);
+    }
+    return out;
+  };
+
+  const manifestRefs = (text, base) => {
+    const out = [];
+    try {
+      for (const icon of JSON.parse(text).icons || []) {
+        const u = absUrl(icon.src, base);
+        if (u) out.push(u);
+      }
+    } catch (e) {}
+    return out;
+  };
+
+  async function syncShell(force) {
+    const cache = await cacheOpen();
+    const idx = indexUrl();
+    const cachedIdx = force ? null : await cache.match(idx);
+    let html;
+    if (cachedIdx) {
+      html = await cachedIdx.text();
+    } else {
+      const r = await fetch(idx, { cache: 'no-store' });
+      if (!r.ok) throw new Error('index');
+      html = await r.text();
+    }
+
+    const writes = [{ url: idx, body: html, type: 'text/html', write: !cachedIdx }];
+    const queue = htmlRefs(html, idx).filter(u => !SKIP.test(u));
+    const seen = new Set(queue);
+
+    for (let i = 0; i < queue.length; i++) {
+      const url = queue[i];
+      const hit = force ? null : await cache.match(url);
+      let body, type, write;
+      if (hit) {
+        body = await hit.blob();
+        type = hit.headers.get('content-type') || '';
+        write = false;
+      } else {
+        const r = await fetch(url, { cache: 'no-store' });
+        if (!r.ok) continue;
+        body = await r.blob();
+        type = r.headers.get('content-type') || '';
+        write = true;
+      }
+      writes.push({ url, body, type, write });
+
+      let found = [];
+      if (/\.css(\?|$)/.test(url)) found = cssRefs(await body.text(), url);
+      else if (/\.webmanifest(\?|$)/.test(url)) found = manifestRefs(await body.text(), url);
+      for (const c of found) {
+        if (!seen.has(c) && !SKIP.test(c)) {
+          seen.add(c);
+          queue.push(c);
+        }
+      }
+    }
+
+    for (const w of writes) {
+      if (w.write) await cache.put(w.url, new Response(w.body, { headers: { 'Content-Type': w.type } }));
+    }
+  }
+
+  self.addEventListener('fetch', event => {
+    const req = event.request;
+    if (req.method !== 'GET') return;
+    if (new URL(req.url).origin !== origin) return;
+    if (!isAppRequest(req)) return;
+    event.respondWith(req.mode === 'navigate' ? navigate(req) : asset(req));
+  });
+
+  self.addEventListener('message', event => {
+    const type = event.data && event.data.type;
+    const reply = ok => event.source && event.source.postMessage({ type: 'REFRESH_DONE', ok });
+    if (type === 'PRECACHE') {
+      event.waitUntil(syncShell(false).catch(() => {}));
+    } else if (type === 'REFRESH') {
+      event.waitUntil(syncShell(true).then(() => reply(true), () => reply(false)));
+    }
+  });
+} else {
+  (() => {
+    const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const params = new URLSearchParams(location.search);
+    const applyParams = p => {
+      const u = new URL(location.href);
+      u.search = p.toString();
+      location.replace(u.href);
+    };
+
+    if (!standalone()) {
+      if (params.has('app')) {
+        params.delete('app');
+        applyParams(params);
+      }
+      return;
+    }
+    if (!params.has('app')) {
+      params.set('app', '1');
+      applyParams(params);
+      return;
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.ready
+        .then(reg => reg.active && reg.active.postMessage({ type: 'PRECACHE' }))
+        .catch(() => {});
+    }
+
+    const TEXT = {
+      ar: {
+        title: 'العمل بدون إنترنت',
+        desc: 'تحديث النسخة المحفوظة من التطبيق على هذا الجهاز',
+        label: 'آخر نسخة من الموقع',
+        btn: 'جلب آخر نسخة',
+        busy: 'جاري التحديث…',
+        ok: 'تم التحديث، سيُعاد تشغيل التطبيق',
+        fail: 'تعذّر التحديث، تأكد من الاتصال وحاول مجدداً'
+      },
+      en: {
+        title: 'Offline use',
+        desc: 'Update the copy of the app saved on this device',
+        label: 'Latest version of the site',
+        btn: 'Fetch latest version',
+        busy: 'Updating…',
+        ok: 'Updated. Restarting the app…',
+        fail: 'Update failed. Check your connection and try again.'
+      }
+    };
+
+    const build = () => {
+      const grid = document.querySelector('#v-settings .set-grid');
+      if (!grid || document.getElementById('nxOffline')) return;
+
+      const card = document.createElement('div');
+      card.className = 'card set-card';
+      card.id = 'nxOffline';
+      card.innerHTML =
+        '<div class="set-hd"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></span>' +
+        '<div><h3 id="nxOfflineT"></h3><p id="nxOfflineD"></p></div></div>' +
+        '<div class="fld"><span id="nxOfflineL"></span><button type="button" class="btn ghost" id="nxOfflineB"></button></div>' +
+        '<p id="nxOfflineM" aria-live="polite"></p>';
+      grid.appendChild(card);
+
+      const $ = id => card.querySelector('#' + id);
+      const btn = $('nxOfflineB');
+      const msg = $('nxOfflineM');
+      let texts = TEXT.en;
+
+      const paint = () => {
+        texts = document.documentElement.lang === 'ar' ? TEXT.ar : TEXT.en;
+        $('nxOfflineT').textContent = texts.title;
+        $('nxOfflineD').textContent = texts.desc;
+        $('nxOfflineL').textContent = texts.label;
+        if (!btn.disabled) btn.textContent = texts.btn;
+      };
+      paint();
+      addEventListener('nexa:lang', paint);
+
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        btn.textContent = texts.busy;
+        msg.textContent = '';
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          if (!reg.active) throw new Error('no worker');
+          reg.active.postMessage({ type: 'REFRESH' });
+        } catch (e) {
+          btn.disabled = false;
+          btn.textContent = texts.btn;
+          msg.textContent = texts.fail;
+        }
+      });
+
+      navigator.serviceWorker.addEventListener('message', event => {
+        if (!event.data || event.data.type !== 'REFRESH_DONE') return;
+        if (event.data.ok) {
+          msg.textContent = texts.ok;
+          setTimeout(() => location.reload(), 800);
+        } else {
+          btn.disabled = false;
+          btn.textContent = texts.btn;
+          msg.textContent = texts.fail;
+        }
+      });
+    };
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+    else build();
+  })();
+}
