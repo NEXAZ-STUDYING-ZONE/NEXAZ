@@ -171,6 +171,7 @@
     w = clampW(w);
     stage.style.width = w + 'px';
     stage.style.height = Math.round(w / RATIO) + 'px';
+    stage.style.setProperty('--mini-k', Math.min(1, w / FIXED_W).toFixed(3));
     return w;
   };
   const applyFixedSize = () => {
@@ -333,6 +334,7 @@
     }
     stage.classList.remove('fx-mini-float');
     stage.style.left = stage.style.top = stage.style.width = stage.style.height = '';
+    stage.style.removeProperty('--mini-k');
     unfitInner();
     stageHome.insertBefore(stage, stageAnchor);
   };

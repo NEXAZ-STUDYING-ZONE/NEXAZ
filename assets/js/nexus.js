@@ -151,6 +151,8 @@
                 'Math': 'الرياضيات',
                 'Chemistry': 'الكيمياء',
                 'Biology': 'الأحياء',
+                'Arabic': 'العربية',
+                'English': 'الإنجليزية',
                 'Task added': 'تمت إضافة المهمة',
                 'Data reset': 'تمت إعادة الضبط',
                 'Book title': 'عنوان الكتاب',
@@ -270,7 +272,7 @@
             const seed = () => ({
                 tasks: [],
                 books: [],
-                subjects: ['Physics', 'Math', 'Chemistry', 'Biology'],
+                subjects: ['Arabic', 'English', 'Physics', 'Chemistry', 'Biology'],
                 name: '',
                 lang: 'en',
                 theme: (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
@@ -285,7 +287,8 @@
             if (!S || !S.tasks) S = seed();
             if (!S.themeUser) S.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             S.books = S.books || [];
-            S.subjects = S.subjects || ['Physics', 'Math', 'Chemistry', 'Biology'];
+            S.subjects = S.subjects || ['Arabic', 'English', 'Physics', 'Chemistry', 'Biology'];
+            if (JSON.stringify(S.subjects) === JSON.stringify(['Physics', 'Math', 'Chemistry', 'Biology']) && !S.books.some(b => b.s === 'Math')) S.subjects = ['Arabic', 'English', 'Physics', 'Chemistry', 'Biology'];
             try {
                 localStorage.removeItem('dsb.board.v1')
             } catch (e) {} ['board', 'progress', 'streak', 'studyMin', 'sims', 'added', 'last', 'un'].forEach(k => delete S[k]);
@@ -600,6 +603,63 @@
                 const m = $('.main');
                 if (m) m.scrollTop = 0;
             }
+            let sdrag = null,
+                sdragAt = 0;
+            const subjChips = () => [...$('#subj').querySelectorAll('.chip-has')];
+            document.addEventListener('pointerdown', e => {
+                const c = e.target.closest && e.target.closest('#subj .chip-has');
+                if (!c || e.target.closest('.chip-del') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+                sdrag = {
+                    id: e.pointerId,
+                    el: c,
+                    name: c.dataset.s,
+                    x: e.clientX,
+                    y: e.clientY,
+                    on: false
+                };
+            });
+            document.addEventListener('pointermove', e => {
+                if (!sdrag || e.pointerId !== sdrag.id) return;
+                if (!sdrag.on) {
+                    if (Math.hypot(e.clientX - sdrag.x, e.clientY - sdrag.y) < 8) return;
+                    sdrag.on = true;
+                    sdrag.el.classList.add('sdragging');
+                    try {
+                        SFX.tap()
+                    } catch (x) {}
+                }
+                const under = document.elementFromPoint(e.clientX, e.clientY),
+                    t = under && under.closest && under.closest('#subj .chip-has');
+                if (!t || t === sdrag.el) return;
+                const kids = subjChips(),
+                    from = kids.indexOf(sdrag.el),
+                    to = kids.indexOf(t);
+                if (from < 0 || to < 0) return;
+                if (from < to) t.after(sdrag.el);
+                else t.before(sdrag.el);
+            });
+            const sdragEnd = e => {
+                if (!sdrag || e.pointerId !== sdrag.id) return;
+                const d = sdrag;
+                sdrag = null;
+                if (!d.on) return;
+                d.el.classList.remove('sdragging');
+                sdragAt = Date.now();
+                const order = subjChips().map(x => x.dataset.s);
+                if (order.length === S.subjects.length && order.every(x => S.subjects.includes(x))) {
+                    S.subjects = order;
+                    save();
+                    render()
+                }
+            };
+            document.addEventListener('pointerup', sdragEnd);
+            document.addEventListener('pointercancel', sdragEnd);
+            document.addEventListener('click', e => {
+                if (Date.now() - sdragAt < 350) {
+                    e.stopPropagation();
+                    e.preventDefault()
+                }
+            }, true);
             addEventListener('hashchange', route);
             document.addEventListener('click', e => {
                 const c = e.target.closest('.chk');
@@ -1550,6 +1610,11 @@
                         cc: window.__coverPick || undefined,
                         size: f ? f.size : 0
                     };
+                const bprog = (p, txt) => {
+                    const l = $('#bkF button[type=submit]').firstElementChild;
+                    if (l) l.textContent = tr(txt || 'Saving…') + ' ' + Math.round(p * 100) + '%'
+                };
+                if (f) bprog(0, 'Preparing…');
                 if (window.__coverFile && f) {
                     try {
                         b.ci = await window.NXLIB.cover(f)
@@ -1564,11 +1629,9 @@
                         const sb = $('#bkF button[type=submit]'),
                             lb = sb.firstElementChild;
                         sb.disabled = true;
-                        if (lb) lb.textContent = tr('Saving…');
+                        bprog(0);
                         try {
-                            await idbPut(b.id, f, p => {
-                                if (lb) lb.textContent = tr('Saving…') + ' ' + Math.round(p * 100) + '%'
-                            })
+                            await idbPut(b.id, f, p => bprog(p))
                         } catch (x) {
                             console.warn('store failed', x);
                             mem = NEXA_MEM.has(b.id);
@@ -1823,8 +1886,9 @@
             const tOf = n => Object.assign(defT(n), n.T || {});
             const cur = () => ne.tgt === 't' ? ne.T : ne;
             const fmtD = ts => {
-                const d = new Date(ts),
-                    n = new Date();
+                const clk = window.NXCLOCK,
+                    d = clk ? clk.date(ts) : new Date(ts),
+                    n = clk ? clk.date() : new Date();
                 return d.toDateString() === n.toDateString() ? d.toLocaleTimeString(loc(), {
                     hour: '2-digit',
                     minute: '2-digit'

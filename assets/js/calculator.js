@@ -591,7 +591,7 @@
          case"up":if(!tplMove(-1))nav(1);break;case"down":if(!tplMove(1))nav(-1);break;case"mode":MODES();break;case"setup":openSetup();break;case"2nd":TOOLS();break;
          case"eq":equals();break;case"calc":calcCmd();break;case"solve":{if(!ex)break;try{solve(conv(ex).includes("=")?conv(ex):conv(ex)+"=0")}catch(e){$("#rs").textContent="Syntax ERROR"}break}
          case"frac":insFrac(false);break;case"mixed":insFrac(true);break;case"abc":if(justEq&&frac(lastV)){mtog=!mtog;showRes(lastV)}break;case"fact":fact_();break;case"hyp":hyp=!hyp;break;case"rcl":varList("RCL");break;case"sto":varList("STO");break;case"clr":clrMenu();break;case"ins":if(io>=2){ovw=!ovw;draw()}break;case"off":powerOff();break;
-         case"eng":if(justEq&&isN(lastV)){engN++;showRes(lastV)}break;case"clrv":"ABCDEFMXY".split("").forEach(k=>vars[k]=0);break;
+         case"eng":if(justEq&&isN(lastV)){engN=engN?0:1;showRes(lastV)}break;case"clrv":"ABCDEFMXY".split("").forEach(k=>vars[k]=0);break;
          case"sd":tog=!tog;if(justEq)showRes(lastV);break;case"m+":case"m-":{if(ex&&!justEq)equals();if(isN(lastV)||isS(lastV))vars.M+=(c==="m+"?1:-1)*nv(lastV);break}
          case"const":openConst();break;case"conv":convFlow();break;case"del":del();break;case"ac":ac();break;
          case"copy":clip=lastTxt;try{const pr=navigator.clipboard&&navigator.clipboard.writeText(lastTxt);if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}break;case"paste":ins(clip);break;
