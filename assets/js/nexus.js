@@ -4464,7 +4464,7 @@
                     if (!aud) {
                         aud = new Audio();
                         aud.addEventListener('ended', () => play(pi + 1));
-                        aud.addEventListener('play', () => { ppI(false); onSoundPlay() });
+                        aud.addEventListener('play', () => { ppI(false); onSoundPlay(aud) });
                         aud.addEventListener('pause', () => { ppI(true); onSoundPause(aud) });
                         aud.addEventListener('error', soundFailed)
                     }
@@ -4594,7 +4594,7 @@
                         sa = new Audio();
                         sa.preload = 'none';
                         sa.addEventListener('pause', () => onSoundPause(sa));
-                        sa.addEventListener('play', () => onSoundPlay());
+                        sa.addEventListener('play', () => onSoundPlay(sa));
                         sa.addEventListener('error', () => {
                             console.warn('Sound source failed to load:', sa.src);
                             soundFailed()
@@ -4626,10 +4626,15 @@
                     } else held = true;
                     renderSt()
                 };
-                const onSoundPlay = () => {
-                    if (!pausedBySound) return;
-                    pausedBySound = false;
-                    start()
+                const onSoundPlay = el => {
+                    if (pausedBySound) {
+                        pausedBySound = false;
+                        start();
+                        return
+                    }
+                    if (!run && !wantSound) {
+                        try { el.pause() } catch (e) {}
+                    }
                 };
                 const onSoundPause = el => {
                     if (!wantSound || !el.paused || el.ended) return;
