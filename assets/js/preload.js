@@ -146,7 +146,7 @@
             window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/js/pdf-worker.js';
         } catch (e) {}
     });
-    const fonts = () => css('assets/css/typefaces-extra.css');
+    const fonts = () => css('assets/css/typefaces-extra.css?v=2');
     const calc = () => js('assets/js/calculator.js' + V);
     const fx = () => js('assets/js/timer-mini.js' + V);
     const done = {};
