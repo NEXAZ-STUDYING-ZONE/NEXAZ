@@ -263,3 +263,22 @@
   padding: 4px 9px;
   min-height: 0;
 }
+
+.fx-stage.fx-mini-float .fx-menu-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fx-stage.fx-mini-float .fx-menu .fx-menu-x {
+  display: flex;
+  width: 24px;
+  height: 24px;
+}
+
+.fx-stage.fx-mini-float .fx-x {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+}
