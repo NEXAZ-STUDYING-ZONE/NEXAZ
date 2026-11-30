@@ -1,7 +1,7 @@
 
 (function (W) {
   'use strict';
-  var VER = '3', loading = null;
+  var VER = '5', loading = null;
   var isAr = function () { return document.documentElement.lang === 'ar'; };
   var theme = function () { return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; };
 
