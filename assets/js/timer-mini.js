@@ -171,7 +171,6 @@
     w = clampW(w);
     stage.style.width = w + 'px';
     stage.style.height = Math.round(w / RATIO) + 'px';
-    stage.style.setProperty('--mini-k', Math.min(1, w / FIXED_W).toFixed(3));
     return w;
   };
   const applyFixedSize = () => {
@@ -217,6 +216,7 @@
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
+    dispatchEvent(new CustomEvent('nexa:fxmenu', { detail: 'all' }));
     rdrag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, w: stage.offsetWidth };
     try { rz.setPointerCapture(e.pointerId); } catch (err) {}
     stage.classList.add('nx-resizing');
@@ -334,7 +334,6 @@
     }
     stage.classList.remove('fx-mini-float');
     stage.style.left = stage.style.top = stage.style.width = stage.style.height = '';
-    stage.style.removeProperty('--mini-k');
     unfitInner();
     stageHome.insertBefore(stage, stageAnchor);
   };

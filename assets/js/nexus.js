@@ -1885,6 +1885,7 @@
             });
             const tOf = n => Object.assign(defT(n), n.T || {});
             const cur = () => ne.tgt === 't' ? ne.T : ne;
+            const nxEpoch = () => window.NXCLOCK ? NXCLOCK.now() : Date.now();
             const fmtD = ts => {
                 const clk = window.NXCLOCK,
                     d = clk ? clk.date(ts) : new Date(ts),
@@ -2028,7 +2029,7 @@
                         ...ne.T
                     },
                     pin: ne.pin ? 1 : 0,
-                    ts: Date.now()
+                    ts: nxEpoch()
                 });
                 save();
                 renderNotes();
@@ -2125,7 +2126,7 @@
                 }
                 $('#nTitle').value = n ? n.title : '';
                 $('#nBody').value = n ? n.body : '';
-                $('#nmDate').textContent = n ? fmtD(n.ts) : fmtD(Date.now());
+                $('#nmDate').textContent = n ? fmtD(n.ts) : fmtD(nxEpoch());
                 $('#nmDel').hidden = !n;
                 nmPop('');
                 nmApply();
@@ -2380,7 +2381,7 @@
                 c.globalAlpha = .6;
                 c.direction = dRtl ? 'rtl' : 'ltr';
                 c.textAlign = dRtl ? 'right' : 'left';
-                c.fillText(fmtD(n.ts || Date.now()), dRtl ? W - 44 : 44, 50);
+                c.fillText(fmtD(n.ts || nxEpoch()), dRtl ? W - 44 : 44, 50);
                 c.globalAlpha = 1;
                 const draw = (lines, o, px, lh, top, left, width) => {
                     c.font = fstr(o, px);
@@ -2454,7 +2455,7 @@
                     T: {
                         ...ne.T
                     },
-                    ts: (ne.id && (S.notes.find(x => x.id === ne.id) || {}).ts) || Date.now()
+                    ts: (ne.id && (S.notes.find(x => x.id === ne.id) || {}).ts) || nxEpoch()
                 };
                 downloadNote(live)
             };
@@ -4789,8 +4790,20 @@
                     const m = $('#fxMusic');
                     m.hidden = !m.hidden;
                     $('#fxMb').setAttribute('aria-expanded', String(!m.hidden));
-                    if (!m.hidden) renderSt()
+                    if (!m.hidden) {
+                        dispatchEvent(new CustomEvent('nexa:fxmenu', {
+                            detail: 'music'
+                        }));
+                        renderSt()
+                    }
                 };
+                addEventListener('nexa:fxmenu', e => {
+                    if (e.detail === 'music') return;
+                    const m = $('#fxMusic');
+                    if (m.hidden) return;
+                    m.hidden = true;
+                    $('#fxMb').setAttribute('aria-expanded', 'false')
+                });
                 $('#fxMx').onclick = () => {
                     $('#fxMusic').hidden = true;
                     $('#fxMb').setAttribute('aria-expanded', 'false')
@@ -6815,6 +6828,9 @@
             }
 
             function open() {
+                dispatchEvent(new CustomEvent('nexa:fxmenu', {
+                    detail: 'bg'
+                }));
                 build();
                 place();
                 menu.hidden = false;
@@ -7026,6 +7042,9 @@
             });
             addEventListener('resize', () => {
                 if (!menu.hidden) place()
+            });
+            addEventListener('nexa:fxmenu', e => {
+                if (e.detail !== 'bg' && !menu.hidden) close()
             });
             addEventListener('nexa:lang', () => {
                 label();
