@@ -11019,3 +11019,15 @@ nav#nav{padding-inline:14px;scroll-padding-inline:20px;-webkit-mask-image:linear
     width: 14px;
     height: 14px
 }
+
+#uname,
+#sideName,
+#nexa-welcome-name,
+#nameIn,
+#av,
+#sideAv,
+#avPrev,
+#nexa-welcome-fallback,
+.nx-uname {
+    font-family: 'Lemonada', Manrope, Alexandria, system-ui, sans-serif !important
+}
