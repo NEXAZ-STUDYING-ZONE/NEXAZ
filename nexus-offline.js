@@ -126,6 +126,9 @@ if (typeof window === 'undefined') {
     }
   }
 
+  self.addEventListener('install', () => self.skipWaiting());
+  self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+
   self.addEventListener('fetch', event => {
     const req = event.request;
     if (req.method !== 'GET') return;
@@ -183,7 +186,8 @@ if (typeof window === 'undefined') {
         busy: 'جاري التحديث…',
         reload: 'إعادة تحميل الصفحة',
         ok: 'اكتمل التحديث. اضغط إعادة تحميل الصفحة لتطبيقه',
-        fail: 'تعذّر التحديث، تأكد من الاتصال وحاول مجدداً'
+        fail: 'تعذّر التحديث، تأكد من الاتصال وحاول مجدداً',
+        stuck: 'التطبيق لم يستجب للتحديث. أغلقه تماماً ثم أعد فتحه وحاول مجدداً'
       },
       en: {
         title: 'Offline use',
@@ -193,7 +197,8 @@ if (typeof window === 'undefined') {
         busy: 'Updating…',
         reload: 'Reload page',
         ok: 'Update complete. Press Reload to apply it.',
-        fail: 'Update failed. Check your connection and try again.'
+        fail: 'Update failed. Check your connection and try again.',
+        stuck: 'The app did not respond. Fully close it, reopen it and try again.'
       }
     };
 
@@ -232,6 +237,20 @@ if (typeof window === 'undefined') {
       paint();
       addEventListener('nexa:lang', paint);
 
+      let watchdog = null;
+      const resetUi = text => {
+        clearTimeout(watchdog);
+        wrap.hidden = true;
+        btn.disabled = false;
+        btn.dataset.mode = '';
+        btn.textContent = texts.btn;
+        if (text) msg.textContent = text;
+      };
+      const armWatchdog = () => {
+        clearTimeout(watchdog);
+        watchdog = setTimeout(() => resetUi(texts.stuck), 20000);
+      };
+
       const showProgress = (done, total) => {
         const max = total || 1;
         wrap.hidden = false;
@@ -249,25 +268,25 @@ if (typeof window === 'undefined') {
         btn.textContent = texts.busy;
         msg.textContent = '';
         showProgress(0, 1);
+        armWatchdog();
         try {
           const reg = await navigator.serviceWorker.ready;
           if (!reg.active) throw new Error('no worker');
           reg.active.postMessage({ type: 'REFRESH' });
         } catch (e) {
-          wrap.hidden = true;
-          btn.disabled = false;
-          btn.textContent = texts.btn;
-          msg.textContent = texts.fail;
+          resetUi(texts.fail);
         }
       });
 
       navigator.serviceWorker.addEventListener('message', event => {
         const data = event.data || {};
         if (data.type === 'REFRESH_PROGRESS') {
+          armWatchdog();
           showProgress(data.done, data.total);
           return;
         }
         if (data.type !== 'REFRESH_DONE') return;
+        clearTimeout(watchdog);
         if (data.ok) {
           showProgress(1, 1);
           msg.textContent = texts.ok;
@@ -275,11 +294,7 @@ if (typeof window === 'undefined') {
           btn.disabled = false;
           btn.textContent = texts.reload;
         } else {
-          wrap.hidden = true;
-          btn.disabled = false;
-          btn.dataset.mode = '';
-          btn.textContent = texts.btn;
-          msg.textContent = texts.fail;
+          resetUi(texts.fail);
         }
       });
     };
