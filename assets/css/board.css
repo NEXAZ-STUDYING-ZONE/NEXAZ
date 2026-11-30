@@ -336,3 +336,5 @@
 .gn.gn-c .gn-tools.gn-tm.show{grid-template-columns:repeat(6,minmax(0,1fr))}
 .gn-tm button{min-height:56px;padding:8px 2px 6px}
 }
+
+.gn-sc.gn-fit{padding-bottom:0}

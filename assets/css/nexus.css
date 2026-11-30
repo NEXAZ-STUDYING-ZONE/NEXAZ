@@ -10591,6 +10591,17 @@ body.side-collapsed #nav a.on::before {
     outline-offset: 2px
 }
 
+.chip-has.sdragging {
+    opacity: .55;
+    transform: scale(1.06)
+}
+
+#subj .chip-has {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none
+}
+
 .chip-del {
     width: 24px;
     height: 24px;

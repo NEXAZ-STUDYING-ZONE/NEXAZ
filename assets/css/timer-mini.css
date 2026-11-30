@@ -200,3 +200,18 @@
 .nx-trash .lid { transform-origin: 6px 7px; transition: transform .2s; }
 .nx-trash.hot .lid { transform: rotate(-22deg) translateY(-1px); }
 .nx-bubble.to-trash { transform: scale(.7); opacity: .8; }
+
+.fx-stage.fx-mini-float .fx-menu,
+.fx-stage.fx-mini-float .fx-music {
+  transform: scale(var(--mini-k, 1));
+}
+
+.fx-stage.fx-mini-float .fx-menu {
+  transform-origin: top left;
+  max-height: calc((100% - 72px) / var(--mini-k, 1));
+}
+
+.fx-stage.fx-mini-float .fx-music {
+  transform-origin: top right;
+  max-height: calc((100% - 96px) / var(--mini-k, 1));
+}
