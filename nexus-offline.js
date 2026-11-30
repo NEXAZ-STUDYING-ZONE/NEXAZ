@@ -2,6 +2,7 @@ if (typeof window === 'undefined') {
   const CACHE = 'nexus-app-v1';
   const origin = self.location.origin;
   const SKIP = /\/assets\/audio\//;
+  const ASSET_LITERAL = /assets\/[A-Za-z0-9_.\/-]+\.(?:js|css|webp|png|svg|jpe?g|ico|woff2?|ttf|mp3|ogg|wav)/g;
 
   const hasAppFlag = u => {
     try { return new URL(u).searchParams.has('app'); } catch (e) { return false; }
@@ -26,9 +27,15 @@ if (typeof window === 'undefined') {
     const cache = await cacheOpen();
     const hit = await cache.match(req.url);
     if (hit) return hit;
-    const res = await fetch(req.url);
-    if (res.ok && res.status === 200) cache.put(req.url, res.clone());
-    return res;
+    try {
+      const res = await fetch(req.url);
+      if (res.ok && res.status === 200) cache.put(req.url, res.clone());
+      return res;
+    } catch (e) {
+      const loose = await cache.match(req.url, { ignoreSearch: true });
+      if (loose) return loose;
+      throw e;
+    }
   }
 
   const absUrl = (v, base) => {
@@ -63,6 +70,16 @@ if (typeof window === 'undefined') {
     return out;
   };
 
+  const jsRefs = (text, base) => {
+    const out = [];
+    const found = text.match(ASSET_LITERAL) || [];
+    for (const v of found) {
+      const u = absUrl(v, base);
+      if (u) out.push(u);
+    }
+    return out;
+  };
+
   const manifestRefs = (text, base) => {
     const out = [];
     try {
@@ -88,12 +105,15 @@ if (typeof window === 'undefined') {
     }
 
     const writes = [{ url: idx, body: html, type: 'text/html', write: !cachedIdx }];
-    const queue = htmlRefs(html, idx).filter(u => !SKIP.test(u));
+    const scope = self.registration.scope;
+    const skip = u => !force && SKIP.test(u);
+    const queue = htmlRefs(html, idx).filter(u => !skip(u));
     const seen = new Set(queue);
 
     for (let i = 0; i < queue.length; i++) {
       if (progress) progress(i, queue.length);
       const url = queue[i];
+      if (skip(url)) continue;
       const hit = force ? null : await cache.match(url);
       let body, type, write;
       if (hit) {
@@ -112,8 +132,9 @@ if (typeof window === 'undefined') {
       let found = [];
       if (/\.css(\?|$)/.test(url)) found = cssRefs(await body.text(), url);
       else if (/\.webmanifest(\?|$)/.test(url)) found = manifestRefs(await body.text(), url);
+      else if (/\.js(\?|$)/.test(url)) found = jsRefs(await body.text(), scope);
       for (const c of found) {
-        if (!seen.has(c) && !SKIP.test(c)) {
+        if (!seen.has(c) && !skip(c)) {
           seen.add(c);
           queue.push(c);
         }
