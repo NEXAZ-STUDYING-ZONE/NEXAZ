@@ -88,3 +88,5 @@ declare k text; rid uuid; begin
 
 grant execute on function create_room,join_room,open_dm to authenticated;
 alter publication supabase_realtime add table messages;
+
+alter table profiles add column if not exists avatar text check (avatar is null or char_length(avatar) <= 200000);
