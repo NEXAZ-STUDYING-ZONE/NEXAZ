@@ -27,16 +27,30 @@
     r.data.session ? await boot() : authView();
   }
   function authView(signup) {
-    root.innerHTML = '<div class="ch"><form class="ch-auth" id="chA"><h2>' + L.title + '</h2>' + (signup ? '<label>' + L.dname + '</label><input name="n" required minlength="2" maxlength="30"><label>' + L.handle + '</label><input name="h" required pattern="[a-zA-Z0-9_]{3,20}" dir="ltr">' : '') + '<label>' + L.email + '</label><input name="e" type="email" required dir="ltr"><label>' + L.password + '</label><input name="p" type="password" required minlength="6" dir="ltr"><div class="ch-err" id="chE"></div><button class="ch-btn">' + (signup ? L.signup : L.login) + '</button><button type="button" id="chT" style="color:var(--primary);font-size:13px">' + (signup ? L.toggleL : L.toggleS) + '</button></form></div>';
+    var handleField = '<label>' + L.handle + '</label><input name="h" required pattern="[a-zA-Z0-9_]{3,20}" dir="ltr" autocomplete="username">';
+    root.innerHTML = '<div class="ch"><form class="ch-auth" id="chA"><h2>' + L.title + '</h2>' + (signup ? '<label>' + L.dname + '</label><input name="n" required minlength="2" maxlength="30">' : '') + handleField + '<label>' + L.password + '</label><input name="p" type="password" required minlength="6" dir="ltr" autocomplete="' + (signup ? 'new-password' : 'current-password') + '"><div class="ch-err" id="chE"></div><button class="ch-btn">' + (signup ? L.signup : L.login) + '</button><button type="button" id="chT" style="color:var(--primary);font-size:13px">' + (signup ? L.toggleL : L.toggleS) + '</button></form></div>';
     $('#chT').onclick = function () { authView(!signup); };
     $('#chA').onsubmit = async function (ev) {
-      ev.preventDefault(); var f = ev.target, e = f.e.value.trim(), p = f.p.value, err = $('#chE'); err.textContent = '';
+      ev.preventDefault();
+      var f = ev.target, h = f.h.value.trim().toLowerCase(), p = f.p.value, err = $('#chE');
+      err.textContent = '';
+      var email = h + '@nexus.app';
       if (signup) {
-        var r = await sb.auth.signUp({ email: e, password: p }); if (r.error) return err.textContent = r.error.message;
-        if (!r.data.session) return err.textContent = AR ? 'تحقق من بريدك لتأكيد الحساب ثم سجّل الدخول' : 'Check your email to confirm, then log in';
-        var q = await sb.from('profiles').insert({ id: r.data.user.id, name: f.n.value.trim(), handle: f.h.value.toLowerCase() });
-        if (q.error) return err.textContent = q.error.message.indexOf('handle') > -1 ? (AR ? 'اسم المستخدم مأخوذ' : 'Username taken') : q.error.message;
-      } else { var l = await sb.auth.signInWithPassword({ email: e, password: p }); if (l.error) return err.textContent = l.error.message; }
+        var t = await sb.from('profiles').select('id').eq('handle', h).maybeSingle();
+        if (t.data) return err.textContent = AR ? 'اسم المستخدم مأخوذ' : 'Username taken';
+        var r = await sb.auth.signUp({ email: email, password: p });
+        if (r.error) return err.textContent = r.error.message;
+        if (!r.data.session) {
+          var l0 = await sb.auth.signInWithPassword({ email: email, password: p });
+          if (l0.error) return err.textContent = l0.error.message;
+        }
+        var uid = (await sb.auth.getUser()).data.user.id;
+        var q = await sb.from('profiles').insert({ id: uid, name: f.n.value.trim(), handle: h });
+        if (q.error) return err.textContent = q.error.message;
+      } else {
+        var l = await sb.auth.signInWithPassword({ email: email, password: p });
+        if (l.error) return err.textContent = AR ? 'اسم المستخدم أو كلمة المرور غير صحيحة' : 'Wrong username or password';
+      }
       boot();
     };
   }
