@@ -166,6 +166,7 @@
                 'Add 3 books': 'أضف 3 كتب',
                 'Soon': 'قريبًا',
                 'About': 'حول',
+                'Chat': 'الدردشة',
                 'About NEXUS': 'عن نيكسوس',
                 'Think Beyond': 'فكّر أبعد',
                 'NEXUS is your personal study workspace: keep your books, tasks and notes, plan your week and stay focused, all in one calm place.': 'نيكسوس هو مساحتك الدراسية الشخصية: رتّب كتبك ومهامك وملاحظاتك، وخطّط لأسبوعك وحافظ على تركيزك في مكان واحد هادئ.',
