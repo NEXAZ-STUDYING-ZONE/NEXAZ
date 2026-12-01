@@ -16,10 +16,18 @@
                     d.classList.add('nx-arrive');
                     setTimeout(function () { d.classList.remove('nx-arrive'); }, 1600);
                 }
-                var need = !has || !localStorage.getItem('nx.auth.applied') || /[?&]code=/.test(location.search);
+                var stale = false;
+                if (has) {
+                    try {
+                        var tk = JSON.parse(localStorage.getItem(n));
+                        var ex = tk && (tk.expires_at || (tk.currentSession && tk.currentSession.expires_at));
+                        stale = !tk || (ex && ex * 1000 < Date.now());
+                    } catch (e) { stale = true; }
+                }
+                var need = !has || stale || !localStorage.getItem('nx.auth.applied') || /[?&]code=/.test(location.search);
                 if (need && !sessionStorage.getItem('nx.gate.bypass')) {
                     d.classList.add('nx-gate');
-                    setTimeout(function () { d.classList.remove('nx-gate'); }, 12000);
+                    setTimeout(function () { d.classList.remove('nx-gate'); }, 30000);
                 }
             } catch (e) {}
         })();
@@ -47,7 +55,7 @@
     <link rel="stylesheet" href="assets/css/nexus-wordmark.css?v=2">
     <link rel="stylesheet" href="assets/css/timer-mini.css?v=17">
     <link rel="stylesheet" href="assets/css/chat.css?v=2">
-    <link rel="stylesheet" href="assets/css/auth.css?v=2">
+    <link rel="stylesheet" href="assets/css/auth.css?v=3">
     <script>
         (function () {
             var LIGHT = '#f3f9f9', DARK = '#101b19';
@@ -431,7 +439,7 @@
     <script defer src="nexus-offline.js?v=1"></script>
     <script defer src="assets/js/section-loader.js?v=19"></script>
     <script src="assets/js/chat-config.js"></script>
-    <script defer src="assets/js/auth.js?v=3"></script>
+    <script defer src="assets/js/auth.js?v=4"></script>
     <script defer src="assets/js/chat.js?v=2"></script>
 </body>
 </html>
