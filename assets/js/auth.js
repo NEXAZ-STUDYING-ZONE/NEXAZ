@@ -52,13 +52,6 @@
   var T = {};
   var gl = 'en';
   Object.assign(T, D.en);
-  function setGateLang(l) {
-    gl = l; ls.set('nx.gate.lang', l);
-    Object.keys(T).forEach(function (k) { delete T[k]; });
-    Object.assign(T, D[l]);
-    var el = document.getElementById('nxGate');
-    if (el) { el.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr'); el.setAttribute('lang', l); }
-  }
   var TS = {
     ar: { accT: 'الحساب', accOn: 'أنت مسجّل الدخول', accOff: 'تصفّح بدون حساب', accHint: 'سجّل الدخول لتستخدم الدردشة', tLogin: 'تسجيل الدخول', out: 'تسجيل الخروج' },
     en: { accT: 'Account', accOn: 'You are logged in', accOff: 'Browsing without an account', accHint: 'Log in to use chat', tLogin: 'Log in', out: 'Log out' }
@@ -169,6 +162,23 @@
     }
     return el;
   }
+  function fitGate() {
+    var el = document.getElementById('nxGate');
+    if (!el) return;
+    var w = el.querySelector('.nxg-wrap');
+    if (!w) return;
+    w.style.transform = '';
+    var cs = getComputedStyle(el);
+    var availH = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var availW = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var k = Math.min(1, availH / w.offsetHeight, availW / w.offsetWidth);
+    if (k < 0.97) w.style.transform = 'scale(' + Math.max(k, 0.4).toFixed(3) + ')';
+  }
+  addEventListener('resize', fitGate);
+  addEventListener('orientationchange', function () { setTimeout(fitGate, 120); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fitGate);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitGate);
+
   function closeGate() {
     var el = document.getElementById('nxGate');
     if (el) el.remove();
@@ -227,7 +237,8 @@
       Array.prototype.forEach.call(el.querySelectorAll('[data-eye]'), function (b) {
         b.onclick = function () { var i = b.parentNode.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; };
       });
-      if (!coarse()) { var first = f.querySelector('input'); if (first) first.focus(); }
+      fitGate();
+      if (!coarse()) { var first = f.querySelector('input'); if (first) first.focus({ preventScroll: true }); }
     }
 
     async function google() {
@@ -314,6 +325,7 @@
         '<button class="nxg-btn" id="nxgSave" type="button" disabled><span>' + T.save + '</span></button>' +
         '<button class="nxg-link" id="nxgSkip" type="button">' + T.skip + '</button>' +
         '</div></div>';
+      fitGate();
       var cr = el.querySelector('#nxgCr'), cv = cr.querySelector('canvas'), cx = cv.getContext('2d');
       var zm = el.querySelector('#nxgZ'), dg = el.querySelector('#nxgD'), file = el.querySelector('#nxgFile');
       var pick = el.querySelector('#nxgPick'), save = el.querySelector('#nxgSave'), skip = el.querySelector('#nxgSkip'), err = el.querySelector('#nxgE');
@@ -413,25 +425,27 @@
     openGate({ mode: o.mode === 'signup' ? 'signup' : 'login', closable: true });
   };
 
-  var sbWait = null;
-  A.ready = (async function () {
-    if (!A.enabled) { root.classList.remove('nx-gate'); return; }
-    if (root.classList.contains('nx-gate')) openGate({ mode: 'login' });
+  var sbWait = null, hooked = false;
+
+  async function connect() {
     sbWait = (async function () {
       if (!window.supabase) await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
-      A.sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } });
+      if (!A.sb) A.sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } });
     })();
     await sbWait;
     var r = await A.sb.auth.getSession();
-    A.sb.auth.onAuthStateChange(async function (ev, s) {
-      if (busy) return;
-      if (ev === 'SIGNED_OUT') {
-        if (!A.session) return;
-        A.session = null; A.profile = null; ls.del(APPLIED);
-        emit();
-        openGate({ mode: 'login' });
-      } else if (s) A.session = s;
-    });
+    if (!hooked) {
+      hooked = true;
+      A.sb.auth.onAuthStateChange(async function (ev, s) {
+        if (busy) return;
+        if (ev === 'SIGNED_OUT') {
+          if (!A.session) return;
+          A.session = null; A.profile = null; ls.del(APPLIED);
+          emit();
+          openGate({ mode: 'login' });
+        } else if (s) A.session = s;
+      });
+    }
     cleanUrl();
     if (r.data.session) {
       A.session = r.data.session;
@@ -445,6 +459,12 @@
       return;
     }
     if (!document.getElementById('nxGate')) openGate({ mode: 'login' });
+  }
+
+  A.ready = (async function () {
+    if (!A.enabled) { root.classList.remove('nx-gate'); return; }
+    if (root.classList.contains('nx-gate')) openGate({ mode: 'login' });
+    await connect();
   })().catch(function () {
     A.failed = true;
     if (!A.session && !ss.get(BYPASS)) {
@@ -452,6 +472,18 @@
       if (!g || !g.querySelector('input[name=n]').value) openGate({ mode: 'login', offline: true });
     } else closeGate();
   });
+
+  A.reconnect = async function () {
+    try {
+      await connect();
+      A.failed = false;
+      renderAccount();
+      return true;
+    } catch (e) {
+      A.failed = true;
+      return false;
+    }
+  };
 
   function renderAccount() {
     var c = document.getElementById('nxAccount'); if (!c) return;
