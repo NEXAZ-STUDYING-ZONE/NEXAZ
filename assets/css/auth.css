@@ -133,3 +133,30 @@ html.nx-arrive #nexa-opening{animation:nxArriveIn 1.1s cubic-bezier(.2,.8,.2,1) 
 }
 @media(orientation:portrait){.nxg,html.nx-gate{background-position:12% 60%}}
 @media(prefers-reduced-motion:reduce){.nxg-card,.nxg-brand,.nxg-brand img{animation:none}.nxg.is-out::after{animation:none;opacity:1}html.nx-arrive::before,html.nx-arrive #nexa-opening{animation:none}html.nx-arrive::before{display:none}}
+
+.nxg-lang{position:absolute;top:max(12px,env(safe-area-inset-top,0px));inset-inline-end:max(14px,env(safe-area-inset-right,0px));z-index:6;height:38px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(44,243,234,.6);background:rgba(2,36,46,.72);color:#fff;font-weight:700;font-size:14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 0 14px rgba(44,243,234,.35)}
+.nxg-lang:hover{background:rgba(4,70,80,.85)}
+.nxg{padding-top:max(58px,env(safe-area-inset-top,0px))}
+.nxg-wrap.is-signup .nxg-card{gap:9px}
+@media(max-width:560px),(max-height:820px){
+  .nxg-wrap.is-signup .nxg-brand img{width:84px}
+  .nxg-wrap.is-signup .nxg-name{font-size:38px}
+  .nxg-wrap.is-signup .nxg-tag{margin-top:4px}
+  .nxg-wrap.is-signup .nxg-tag span{font-size:14px}
+  .nxg-wrap.is-signup .nxg-tag i{width:28px}
+  .nxg-wrap.is-signup .nxg-card{margin-top:36px;padding-top:42px;gap:8px}
+  .nxg-wrap.is-signup .nxg-fld input{height:50px;font-size:15.5px}
+  .nxg-wrap.is-signup .nxg-btn{height:50px;font-size:16.5px}
+  .nxg-wrap.is-signup .nxg-ghost{height:48px}
+  .nxg-wrap.is-signup .nxg-or{margin:0}
+  .nxg-wrap.is-signup .nxg-terms{font-size:13.5px}
+}
+@media(max-height:600px){
+  .nxg-wrap.is-signup .nxg-tag{display:none}
+  .nxg-wrap.is-signup .nxg-brand img{width:64px}
+  .nxg-wrap.is-signup .nxg-name{font-size:32px}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:620px){
+  .nxg{padding-top:max(52px,env(safe-area-inset-top,0px))}
+  .nxg-wrap.is-signup .nxg-brand img{width:84px}
+}
