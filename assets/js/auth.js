@@ -23,7 +23,7 @@
     wrong: 'اسم المستخدم أو كلمة المرور غير صحيحة', fail: 'حدث خطأ، حاول مرة أخرى', net: 'تعذّر الاتصال بالخادم، تحقق من الإنترنت',
     eGoogle: 'تعذّر الدخول عبر Google حالياً', eImg: 'تعذّر قراءة هذه الصورة، اختر صورة أخرى',
     hi: 'أهلاً {n} 👋', photoSub: 'أضف صورة لتظهر في الدردشة وفي كل أجزاء الموقع، أو تخطَّ الآن وأضفها لاحقاً من الإعدادات.',
-    pick: 'اختيار صورة', pickOther: 'اختيار صورة أخرى', save: 'حفظ ومتابعة', skip: 'تخطي', drag: 'اسحب الصورة لضبطها', zoom: 'تكبير الصورة', saving: 'جارٍ التجهيز...'
+    pick: 'اختيار صورة', pickOther: 'اختيار صورة أخرى', save: 'حفظ ومتابعة', skip: 'تخطي', drag: 'اسحب الصورة لضبطها', zoom: 'تكبير الصورة'
   };
   var TS = {
     ar: { accT: 'الحساب', accOn: 'أنت مسجّل الدخول', accOff: 'تصفّح بدون حساب', accHint: 'سجّل الدخول لتستخدم الدردشة', tLogin: 'تسجيل الدخول', out: 'تسجيل الخروج' },
@@ -350,9 +350,12 @@
     });
   }
 
-  function savingScreen() {
-    var el = gateEl();
-    el.innerHTML = '<div class="nxg-wrap">' + brand() + '<div class="nxg-card"><div class="nxg-pill">' + IC.userPlus + '<span>' + T.saving + '</span></div><p class="nxg-sub">&nbsp;</p></div></div>';
+  function leaveToSite() {
+    ss.set('nx.arrive', '1');
+    var el = document.getElementById('nxGate');
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (el) el.classList.add('is-out');
+    return new Promise(function (ok) { setTimeout(ok, el && !reduce ? 720 : 0); });
   }
 
   async function finishLogin() {
@@ -369,8 +372,8 @@
       }
       ls.set(PHOTO_DONE + u.id, '1');
     }
-    savingScreen();
     applyToSite(A.profile);
+    await leaveToSite();
     location.reload();
   }
 
