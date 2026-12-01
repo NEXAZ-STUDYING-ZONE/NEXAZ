@@ -11,26 +11,6 @@
   var busy = false;
 
   var isAr = function () { return document.documentElement.lang === 'ar'; };
-  var T = {
-    pLogin: 'تسجيل الدخول', pSignup: 'إنشاء حساب جديد', pPhoto: 'صورتك الشخصية',
-    user: 'اسم المستخدم', mail: 'البريد الإلكتروني (اختياري)', pass: 'كلمة المرور', pass2: 'تأكيد كلمة المرور',
-    terms: 'أوافق على الشروط والأحكام', go: 'تسجيل الدخول', create: 'إنشاء الحساب', or: 'أو',
-    google: 'التسجيل باستخدام Google', googleIn: 'الدخول باستخدام Google',
-    haveAcc: 'لديك حساب بالفعل؟', noAcc: 'ليس لديك حساب؟', toLogin: 'تسجيل الدخول', toSignup: 'إنشاء حساب',
-    show: 'إظهار كلمة المرور', cancel: 'إلغاء', offline: 'متابعة بدون حساب',
-    eName: 'اكتب اسم مستخدم من حرفين على الأقل', ePass: 'كلمة المرور 6 أحرف على الأقل', eMatch: 'كلمتا المرور غير متطابقتين',
-    eTerms: 'يجب الموافقة على الشروط والأحكام', eMail: 'البريد الإلكتروني غير صحيح', taken: 'اسم المستخدم مأخوذ، جرّب اسماً آخر',
-    wrong: 'اسم المستخدم أو كلمة المرور غير صحيحة', fail: 'حدث خطأ، حاول مرة أخرى', net: 'تعذّر الاتصال بالخادم، تحقق من الإنترنت',
-    eGoogle: 'تعذّر الدخول عبر Google حالياً', eImg: 'تعذّر قراءة هذه الصورة، اختر صورة أخرى',
-    hi: 'أهلاً {n} 👋', photoSub: 'أضف صورة لتظهر في الدردشة وفي كل أجزاء الموقع، أو تخطَّ الآن وأضفها لاحقاً من الإعدادات.',
-    pick: 'اختيار صورة', pickOther: 'اختيار صورة أخرى', save: 'حفظ ومتابعة', skip: 'تخطي', drag: 'اسحب الصورة لضبطها', zoom: 'تكبير الصورة'
-  };
-  var TS = {
-    ar: { accT: 'الحساب', accOn: 'أنت مسجّل الدخول', accOff: 'تصفّح بدون حساب', accHint: 'سجّل الدخول لتستخدم الدردشة', tLogin: 'تسجيل الدخول', out: 'تسجيل الخروج' },
-    en: { accT: 'Account', accOn: 'You are logged in', accOff: 'Browsing without an account', accHint: 'Log in to use chat', tLogin: 'Log in', out: 'Log out' }
-  };
-  var ts = function (k) { return TS[isAr() ? 'ar' : 'en'][k]; };
-  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var wrap = function (s) {
     return {
       get: function (k) { try { return s.getItem(k); } catch (e) { return null; } },
@@ -39,6 +19,59 @@
     };
   };
   var ls = wrap(window.localStorage), ss = wrap(window.sessionStorage);
+  var D = {
+    ar: {
+      pLogin: 'تسجيل الدخول', pSignup: 'إنشاء حساب جديد', pPhoto: 'صورتك الشخصية',
+      user: 'اسم المستخدم', mail: 'البريد الإلكتروني (اختياري)', pass: 'كلمة المرور', pass2: 'تأكيد كلمة المرور',
+      terms: 'أوافق على الشروط والأحكام', go: 'تسجيل الدخول', create: 'إنشاء الحساب', or: 'أو',
+      google: 'التسجيل باستخدام Google', googleIn: 'الدخول باستخدام Google',
+      haveAcc: 'لديك حساب بالفعل؟', noAcc: 'ليس لديك حساب؟', toLogin: 'تسجيل الدخول', toSignup: 'إنشاء حساب',
+      show: 'إظهار كلمة المرور', cancel: 'إلغاء', offline: 'متابعة بدون حساب', lang: 'English',
+      eName: 'اكتب اسم مستخدم من حرفين على الأقل', ePass: 'كلمة المرور 6 أحرف على الأقل', eMatch: 'كلمتا المرور غير متطابقتين',
+      eTerms: 'يجب الموافقة على الشروط والأحكام', eMail: 'البريد الإلكتروني غير صحيح', taken: 'اسم المستخدم مأخوذ، جرّب اسماً آخر',
+      wrong: 'اسم المستخدم أو كلمة المرور غير صحيحة', fail: 'حدث خطأ، حاول مرة أخرى', net: 'تعذّر الاتصال بالخادم، تحقق من الإنترنت',
+      eGoogle: 'تعذّر الدخول عبر Google حالياً', eImg: 'تعذّر قراءة هذه الصورة، اختر صورة أخرى',
+      hi: 'أهلاً {n} 👋', photoSub: 'أضف صورة لتظهر في الدردشة وفي كل أجزاء الموقع، أو تخطَّ الآن وأضفها لاحقاً من الإعدادات.',
+      pick: 'اختيار صورة', pickOther: 'اختيار صورة أخرى', save: 'حفظ ومتابعة', skip: 'تخطي', drag: 'اسحب الصورة لضبطها', zoom: 'تكبير الصورة'
+    },
+    en: {
+      pLogin: 'Log in', pSignup: 'Create new account', pPhoto: 'Your profile photo',
+      user: 'Username', mail: 'Email (optional)', pass: 'Password', pass2: 'Confirm password',
+      terms: 'I agree to the Terms & Conditions', go: 'Log in', create: 'Create account', or: 'or',
+      google: 'Sign up with Google', googleIn: 'Continue with Google',
+      haveAcc: 'Already have an account?', noAcc: "Don't have an account?", toLogin: 'Log in', toSignup: 'Sign up',
+      show: 'Show password', cancel: 'Cancel', offline: 'Continue without an account', lang: 'العربية',
+      eName: 'Enter a username of at least 2 characters', ePass: 'Password must be at least 6 characters', eMatch: 'Passwords do not match',
+      eTerms: 'You must accept the Terms & Conditions', eMail: 'Invalid email address', taken: 'Username is taken, try another one',
+      wrong: 'Wrong username or password', fail: 'Something went wrong, try again', net: 'Cannot reach the server, check your connection',
+      eGoogle: 'Google sign-in is unavailable right now', eImg: 'This image cannot be read, choose another one',
+      hi: 'Hi {n} 👋', photoSub: 'Add a photo to show in chat and across the site, or skip now and add it later from Settings.',
+      pick: 'Choose photo', pickOther: 'Choose another photo', save: 'Save & continue', skip: 'Skip', drag: 'Drag the photo to adjust it', zoom: 'Zoom'
+    }
+  };
+  var T = {};
+  var gl = 'en';
+  (function () {
+    var saved = ls.get('nx.gate.lang'), j = null;
+    try { j = JSON.parse(ls.get(SITE_KEY) || 'null'); } catch (e) { j = null; }
+    gl = saved || (j && j.tasks && j.lang === 'ar' ? 'ar' : 'en');
+    if (gl !== 'ar') gl = 'en';
+    Object.assign(T, D[gl]);
+  })();
+  function setGateLang(l) {
+    gl = l; ls.set('nx.gate.lang', l);
+    Object.keys(T).forEach(function (k) { delete T[k]; });
+    Object.assign(T, D[l]);
+    var el = document.getElementById('nxGate');
+    if (el) { el.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr'); el.setAttribute('lang', l); }
+  }
+  function langBtn() { return '<button type="button" class="nxg-lang" id="nxgL">' + T.lang + '</button>'; }
+  var TS = {
+    ar: { accT: 'الحساب', accOn: 'أنت مسجّل الدخول', accOff: 'تصفّح بدون حساب', accHint: 'سجّل الدخول لتستخدم الدردشة', tLogin: 'تسجيل الدخول', out: 'تسجيل الخروج' },
+    en: { accT: 'Account', accOn: 'You are logged in', accOff: 'Browsing without an account', accHint: 'Log in to use chat', tLogin: 'Log in', out: 'Log out' }
+  };
+  var ts = function (k) { return TS[isAr() ? 'ar' : 'en'][k]; };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var load = function (src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); };
   var loadImg = function (src, cors) {
     return new Promise(function (ok) {
@@ -61,7 +94,7 @@
   };
 
   var seed = function () {
-    return { tasks: [], books: [], subjects: ['Arabic', 'English', 'Physics', 'Chemistry', 'Biology'], name: '', lang: 'ar', sound: true, vol: 60, nid: 1 };
+    return { tasks: [], books: [], subjects: ['Arabic', 'English', 'Physics', 'Chemistry', 'Biology'], name: '', lang: 'en', sound: true, vol: 60, nid: 1 };
   };
 
   var clean = function (v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 30); };
@@ -105,8 +138,10 @@
   function applyToSite(p) {
     var j = null;
     try { j = JSON.parse(ls.get(SITE_KEY) || 'null'); } catch (e) { j = null; }
-    if (!j || !j.tasks) j = seed();
+    var fresh = !j || !j.tasks;
+    if (fresh) j = seed();
     j.name = p.name;
+    if (fresh || ls.get('nx.gate.lang')) j.lang = gl;
     if (p.avatar) { j.avatar = p.avatar; ls.set(PHOTO_KEY, p.avatar); }
     else { delete j.avatar; ls.del(PHOTO_KEY); }
     ls.set(SITE_KEY, JSON.stringify(j));
@@ -133,8 +168,8 @@
       el = document.createElement('div');
       el.id = 'nxGate';
       el.className = 'nxg';
-      el.setAttribute('dir', 'rtl');
-      el.setAttribute('lang', 'ar');
+      el.setAttribute('dir', gl === 'ar' ? 'rtl' : 'ltr');
+      el.setAttribute('lang', gl);
       el.setAttribute('role', 'dialog');
       el.setAttribute('aria-modal', 'true');
       document.body.appendChild(el);
@@ -175,7 +210,7 @@
 
     function draw() {
       var s = st.signup;
-      el.innerHTML = '<div class="nxg-wrap">' + brand() +
+      el.innerHTML = langBtn() + '<div class="nxg-wrap' + (s ? ' is-signup' : '') + '">' + brand() +
         '<form class="nxg-card" id="nxgF" novalidate aria-label="' + (s ? T.pSignup : T.pLogin) + '">' +
         '<div class="nxg-pill">' + IC.userPlus + '<span>' + (s ? T.pSignup : T.pLogin) + '</span></div>' +
         fld('n', 'text', T.user, IC.user, 'username', false, false) +
@@ -192,6 +227,7 @@
         '</form></div>';
       var f = el.querySelector('#nxgF');
       f.onsubmit = submit;
+      el.querySelector('#nxgL').onclick = function () { setGateLang(gl === 'ar' ? 'en' : 'ar'); draw(); };
       el.querySelector('#nxgTg').onclick = function () { st.signup = !st.signup; draw(); };
       el.querySelector('#nxgG').onclick = google;
       var lv = el.querySelector('#nxgLv');
@@ -205,6 +241,7 @@
     async function google() {
       var err = el.querySelector('#nxgE');
       err.textContent = '';
+      if (!A.sb && sbWait) { try { await sbWait; } catch (x) {} }
       if (!A.sb) { err.textContent = T.net; return; }
       try {
         var r = await A.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
@@ -229,6 +266,7 @@
         if (em && !/^\S+@\S+\.\S+$/.test(em)) return bad(T.eMail);
         if (!f.t.checked) return bad(T.eTerms);
       }
+      if (!A.sb && sbWait) { btn.classList.add('is-load'); try { await sbWait; } catch (x) {} btn.classList.remove('is-load'); }
       if (!A.sb) return bad(T.net);
       var k = keyOf(name);
       btn.disabled = true; btn.classList.add('is-load'); busy = true;
@@ -383,10 +421,15 @@
     openGate({ mode: o.mode === 'signup' ? 'signup' : 'login', closable: true });
   };
 
+  var sbWait = null;
   A.ready = (async function () {
     if (!A.enabled) { root.classList.remove('nx-gate'); return; }
-    if (!window.supabase) await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
-    A.sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } });
+    if (root.classList.contains('nx-gate')) openGate({ mode: 'login' });
+    sbWait = (async function () {
+      if (!window.supabase) await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
+      A.sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } });
+    })();
+    await sbWait;
     var r = await A.sb.auth.getSession();
     A.sb.auth.onAuthStateChange(async function (ev, s) {
       if (busy) return;
@@ -406,14 +449,16 @@
         await finishLogin();
         return new Promise(function () {});
       }
-      root.classList.remove('nx-gate');
+      closeGate();
       return;
     }
-    openGate({ mode: 'login' });
+    if (!document.getElementById('nxGate')) openGate({ mode: 'login' });
   })().catch(function () {
     A.failed = true;
-    if (!A.session && !ss.get(BYPASS)) openGate({ mode: 'login', offline: true });
-    else root.classList.remove('nx-gate');
+    if (!A.session && !ss.get(BYPASS)) {
+      var g = document.getElementById('nxGate');
+      if (!g || !g.querySelector('input[name=n]').value) openGate({ mode: 'login', offline: true });
+    } else closeGate();
   });
 
   function renderAccount() {
