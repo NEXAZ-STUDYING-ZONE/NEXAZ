@@ -35,3 +35,5 @@
 .ch-err{color:#e0675a;font-size:12.5px;min-height:16px}.ch-empty{margin:auto;color:var(--muted);text-align:center;padding:30px}
 .ch-auth{margin:auto;width:min(380px,100%);padding:24px;display:flex;flex-direction:column;gap:10px}
 @media(max-width:820px){.ch-list{width:100%}.ch-main{position:absolute;inset:0;background:var(--card);transform:translateX(100%)}[dir=rtl] .ch-main{transform:translateX(-100%)}.ch.open .ch-main{transform:none}.ch-back{display:grid}.ch-msgs{padding:14px}}
+
+.ch-wh{display:flex;gap:6px;align-items:center;margin-bottom:2px}.ch-wh .ch-av{font-size:10px}.ch-wh b.n{margin:0}
