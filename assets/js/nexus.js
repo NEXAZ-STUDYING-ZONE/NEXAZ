@@ -6360,14 +6360,6 @@
             }
 
             const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-            let welcomeTimer = window.setTimeout(() => {
-                root.classList.remove('is-playing');
-                root.classList.add('is-welcome');
-                welcome.setAttribute('aria-hidden', 'false');
-                window.setTimeout(() => enterButton.focus({
-                    preventScroll: true
-                }), reducedMotion ? 0 : 700);
-            }, reducedMotion ? 60 : 2480);
 
             const finishOpening = () => {
                 safeSet(localStore, ENTERED_KEY, '1');
@@ -6377,10 +6369,8 @@
                 window.setTimeout(() => root.remove(), reducedMotion ? 30 : 760);
             };
 
-            enterButton.addEventListener('click', () => {
-                window.clearTimeout(welcomeTimer);
-                finishOpening();
-            });
+            // Keep the short animated NEXUS intro, then reveal the real auth screen.
+            window.setTimeout(finishOpening, reducedMotion ? 60 : 2480);
 
             (() => {
                 const c = document.getElementById('nexa-opening-fx');
