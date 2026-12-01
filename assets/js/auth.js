@@ -51,13 +51,7 @@
   };
   var T = {};
   var gl = 'en';
-  (function () {
-    var saved = ls.get('nx.gate.lang'), j = null;
-    try { j = JSON.parse(ls.get(SITE_KEY) || 'null'); } catch (e) { j = null; }
-    gl = saved || (j && j.tasks && j.lang === 'ar' ? 'ar' : 'en');
-    if (gl !== 'ar') gl = 'en';
-    Object.assign(T, D[gl]);
-  })();
+  Object.assign(T, D.en);
   function setGateLang(l) {
     gl = l; ls.set('nx.gate.lang', l);
     Object.keys(T).forEach(function (k) { delete T[k]; });
@@ -65,7 +59,6 @@
     var el = document.getElementById('nxGate');
     if (el) { el.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr'); el.setAttribute('lang', l); }
   }
-  function langBtn() { return '<button type="button" class="nxg-lang" id="nxgL">' + T.lang + '</button>'; }
   var TS = {
     ar: { accT: 'الحساب', accOn: 'أنت مسجّل الدخول', accOff: 'تصفّح بدون حساب', accHint: 'سجّل الدخول لتستخدم الدردشة', tLogin: 'تسجيل الدخول', out: 'تسجيل الخروج' },
     en: { accT: 'Account', accOn: 'You are logged in', accOff: 'Browsing without an account', accHint: 'Log in to use chat', tLogin: 'Log in', out: 'Log out' }
@@ -141,7 +134,7 @@
     var fresh = !j || !j.tasks;
     if (fresh) j = seed();
     j.name = p.name;
-    if (fresh || ls.get('nx.gate.lang')) j.lang = gl;
+    if (fresh) j.lang = 'en';
     if (p.avatar) { j.avatar = p.avatar; ls.set(PHOTO_KEY, p.avatar); }
     else { delete j.avatar; ls.del(PHOTO_KEY); }
     ls.set(SITE_KEY, JSON.stringify(j));
@@ -210,7 +203,7 @@
 
     function draw() {
       var s = st.signup;
-      el.innerHTML = langBtn() + '<div class="nxg-wrap' + (s ? ' is-signup' : '') + '">' + brand() +
+      el.innerHTML = '<div class="nxg-wrap' + (s ? ' is-signup' : '') + '">' + brand() +
         '<form class="nxg-card" id="nxgF" novalidate aria-label="' + (s ? T.pSignup : T.pLogin) + '">' +
         '<div class="nxg-pill">' + IC.userPlus + '<span>' + (s ? T.pSignup : T.pLogin) + '</span></div>' +
         fld('n', 'text', T.user, IC.user, 'username', false, false) +
@@ -227,7 +220,6 @@
         '</form></div>';
       var f = el.querySelector('#nxgF');
       f.onsubmit = submit;
-      el.querySelector('#nxgL').onclick = function () { setGateLang(gl === 'ar' ? 'en' : 'ar'); draw(); };
       el.querySelector('#nxgTg').onclick = function () { st.signup = !st.signup; draw(); };
       el.querySelector('#nxgG').onclick = google;
       var lv = el.querySelector('#nxgLv');
