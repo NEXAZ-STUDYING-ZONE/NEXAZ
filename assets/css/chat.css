@@ -108,3 +108,77 @@ html[dir=rtl] .ch-send svg{transform:scaleX(-1)}
 @media(max-height:480px){.ch-top{height:52px}.nxa{place-items:start center}}
 @media(min-width:1400px){.ch-msgs{padding:24px 6%}}
 @media(prefers-reduced-motion:reduce){.nxa,.ch-main{animation:none;transition:none}}
+
+
+/* NEXUS full-screen entry / authentication experience */
+.nxa{
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 18% 76%,rgba(13,180,154,.26),transparent 38%),
+    radial-gradient(ellipse at 84% 18%,rgba(0,190,190,.22),transparent 34%),
+    radial-gradient(ellipse at 50% 110%,rgba(10,91,88,.5),transparent 48%),
+    linear-gradient(135deg,#031b1d 0%,#061b2a 48%,#031817 100%);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.nxa::before,.nxa::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+}
+.nxa::before{
+  opacity:.5;
+  background-image:
+    radial-gradient(1px 1px at 8% 18%,#b8fff4 99%,transparent),
+    radial-gradient(2px 2px at 22% 64%,#5fffe2 99%,transparent),
+    radial-gradient(1px 1px at 38% 27%,#fff 99%,transparent),
+    radial-gradient(1px 1px at 57% 13%,#a4fff1 99%,transparent),
+    radial-gradient(2px 2px at 76% 72%,#5fffe2 99%,transparent),
+    radial-gradient(1px 1px at 91% 34%,#fff 99%,transparent);
+  background-size:310px 260px,390px 330px,270px 300px,350px 290px,420px 360px,300px 270px;
+  animation:nxaStars 24s linear infinite;
+}
+.nxa::after{
+  background:linear-gradient(115deg,transparent 18%,rgba(35,225,190,.055) 48%,transparent 72%);
+  filter:blur(22px);
+}
+@keyframes nxaStars{to{transform:translate3d(0,-24px,0)}}
+.nxa-card{
+  width:min(440px,100%);
+  padding:24px 28px 18px;
+  gap:11px;
+  color:#ecfffb;
+  background:linear-gradient(155deg,rgba(4,31,36,.88),rgba(3,19,32,.92));
+  border:1px solid rgba(48,238,203,.72);
+  border-radius:26px;
+  box-shadow:0 0 0 1px rgba(22,211,183,.12),0 0 34px rgba(0,218,181,.2),0 28px 90px rgba(0,0,0,.48);
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+}
+.nxa-logo{display:block;width:94px;height:94px;object-fit:contain;margin:0 auto -8px;filter:drop-shadow(0 0 14px rgba(0,239,196,.35))}
+.nxa-wm{font-family:Manrope,Arial,sans-serif;font-style:normal;font-size:29px;letter-spacing:.16em;line-height:1.25;background-image:linear-gradient(90deg,#d8fff7,#45e9cf);margin-bottom:2px}
+.nxa-card h2{color:#effffb;font-size:25px}
+.nxa-sub{color:#b7d8d1}
+.nxa-f label{color:#b9ded6}
+.nxa-f input{
+  color:#effffb;
+  background:rgba(3,20,34,.72);
+  border-color:rgba(68,218,197,.42);
+  border-radius:13px;
+}
+.nxa-f input::placeholder{color:#9bbdb7}
+.nxa-f input:focus{outline:2px solid #39e4c5;outline-offset:1px;border-color:#39e4c5}
+.nxa-eye{color:#9ddbd0}
+.nxa-f .ch-btn{
+  height:52px;border-radius:999px;
+  background:linear-gradient(100deg,#08bfa5,#27e2c7 58%,#08a9a0);
+  color:#032622!important;
+  box-shadow:0 7px 24px rgba(0,218,181,.28);
+}
+.nxa-tg{color:#66ead3}
+.nxa-skip{color:#a9c9c2}
+.nxa-note{color:#a9c9c2}
+.nxa .ch-err{color:#ffaaa4}
+@media(max-width:520px){
+  .nxa{padding:16px}
+  .nxa-card{padding:20px 17px 14px;border-radius:22px}
+  .nxa-logo{width:78px;height:78px}
+}
