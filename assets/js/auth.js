@@ -1,22 +1,87 @@
 (function () {
   'use strict';
   var CFG = window.NX_CHAT || {};
-  var SKIP = 'nx.auth.skip.v1';
+  var SITE_KEY = 'nexa.site.v1';
+  var APPLIED = 'nx.auth.applied';
+  var PHOTO_DONE = 'nx.auth.photo.';
+  var BYPASS = 'nx.gate.bypass';
+  var PHOTO_KEY = 'nexa-profile-photo-v1';
+  var root = document.documentElement;
   var A = window.NXAuth = { enabled: !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY), failed: false, sb: null, session: null, profile: null, listeners: [] };
   var busy = false;
+
   var isAr = function () { return document.documentElement.lang === 'ar'; };
-  var D = {
-    ar: { tLogin: 'تسجيل الدخول', tSignup: 'إنشاء حساب', sLogin: 'أهلاً بعودتك! سجّل الدخول لتتابع محادثاتك.', sSignup: 'أنشئ حسابك لتدردش مع الآخرين وتنضم إلى الغرف.', dname: 'الاسم', handle: 'اسم المستخدم (إنجليزي)', password: 'كلمة المرور (6 أحرف فأكثر)', toS: 'ليس لديك حساب؟ أنشئ حساباً', toL: 'لديك حساب؟ سجّل الدخول', skip: 'تخطي والمتابعة بدون حساب', cancel: 'إلغاء', taken: 'اسم المستخدم مأخوذ', wrong: 'اسم المستخدم أو كلمة المرور غير صحيحة', fail: 'حدث خطأ، حاول مرة أخرى', show: 'إظهار كلمة المرور', note: 'الدردشة فقط تحتاج حساباً، وبقية الموقع يعمل بدونه.', accT: 'الحساب', accOn: 'أنت مسجّل الدخول', accOff: 'تصفّح بدون حساب', accHint: 'سجّل الدخول لتستخدم الدردشة', out: 'تسجيل الخروج' },
-    en: { tLogin: 'Log in', tSignup: 'Sign up', sLogin: 'Welcome back! Log in to continue your chats.', sSignup: 'Create an account to chat with others and join rooms.', dname: 'Name', handle: 'Username (a-z, 0-9, _)', password: 'Password (6+ chars)', toS: 'No account? Sign up', toL: 'Have an account? Log in', skip: 'Skip and continue without an account', cancel: 'Cancel', taken: 'Username taken', wrong: 'Wrong username or password', fail: 'Something went wrong, try again', show: 'Show password', note: 'Only chat needs an account. The rest of the site works without one.', accT: 'Account', accOn: 'You are logged in', accOff: 'Browsing without an account', accHint: 'Log in to use chat', out: 'Log out' }
+  var T = {
+    pLogin: 'تسجيل الدخول', pSignup: 'إنشاء حساب جديد', pPhoto: 'صورتك الشخصية',
+    user: 'اسم المستخدم', mail: 'البريد الإلكتروني (اختياري)', pass: 'كلمة المرور', pass2: 'تأكيد كلمة المرور',
+    terms: 'أوافق على الشروط والأحكام', go: 'تسجيل الدخول', create: 'إنشاء الحساب', or: 'أو',
+    google: 'التسجيل باستخدام Google', googleIn: 'الدخول باستخدام Google',
+    haveAcc: 'لديك حساب بالفعل؟', noAcc: 'ليس لديك حساب؟', toLogin: 'تسجيل الدخول', toSignup: 'إنشاء حساب',
+    show: 'إظهار كلمة المرور', cancel: 'إلغاء', offline: 'متابعة بدون حساب',
+    eName: 'اكتب اسم مستخدم من حرفين على الأقل', ePass: 'كلمة المرور 6 أحرف على الأقل', eMatch: 'كلمتا المرور غير متطابقتين',
+    eTerms: 'يجب الموافقة على الشروط والأحكام', eMail: 'البريد الإلكتروني غير صحيح', taken: 'اسم المستخدم مأخوذ، جرّب اسماً آخر',
+    wrong: 'اسم المستخدم أو كلمة المرور غير صحيحة', fail: 'حدث خطأ، حاول مرة أخرى', net: 'تعذّر الاتصال بالخادم، تحقق من الإنترنت',
+    eGoogle: 'تعذّر الدخول عبر Google حالياً', eImg: 'تعذّر قراءة هذه الصورة، اختر صورة أخرى',
+    hi: 'أهلاً {n} 👋', photoSub: 'أضف صورة لتظهر في الدردشة وفي كل أجزاء الموقع، أو تخطَّ الآن وأضفها لاحقاً من الإعدادات.',
+    pick: 'اختيار صورة', pickOther: 'اختيار صورة أخرى', save: 'حفظ ومتابعة', skip: 'تخطي', drag: 'اسحب الصورة لضبطها', zoom: 'تكبير الصورة', saving: 'جارٍ التجهيز...'
   };
-  var tx = function (k) { return D[isAr() ? 'ar' : 'en'][k]; };
+  var TS = {
+    ar: { accT: 'الحساب', accOn: 'أنت مسجّل الدخول', accOff: 'تصفّح بدون حساب', accHint: 'سجّل الدخول لتستخدم الدردشة', tLogin: 'تسجيل الدخول', out: 'تسجيل الخروج' },
+    en: { accT: 'Account', accOn: 'You are logged in', accOff: 'Browsing without an account', accHint: 'Log in to use chat', tLogin: 'Log in', out: 'Log out' }
+  };
+  var ts = function (k) { return TS[isAr() ? 'ar' : 'en'][k]; };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var store = {
-    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var wrap = function (s) {
+    return {
+      get: function (k) { try { return s.getItem(k); } catch (e) { return null; } },
+      set: function (k, v) { try { s.setItem(k, v); } catch (e) {} },
+      del: function (k) { try { s.removeItem(k); } catch (e) {} }
+    };
   };
-  var siteName = function () { try { var j = JSON.parse(store.get('nexa.site.v1') || 'null') || {}; return String(j.name || '').trim().slice(0, 30); } catch (e) { return ''; } };
+  var ls = wrap(window.localStorage), ss = wrap(window.sessionStorage);
   var load = function (src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); };
+  var loadImg = function (src, cors) {
+    return new Promise(function (ok) {
+      var i = new Image();
+      if (cors) i.crossOrigin = 'anonymous';
+      i.onload = function () { ok(i); };
+      i.onerror = function () { ok(null); };
+      i.src = src;
+    });
+  };
+
+  var IC = {
+    user: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.8 21c0-4.6 3.6-7.4 8.2-7.4s8.2 2.8 8.2 7.4z"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 4.5h17A1.5 1.5 0 0 1 22 6v12a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18V6a1.5 1.5 0 0 1 1.5-1.5zm.6 2 7.9 6.2 7.9-6.2zM4 8.7V17.5h16V8.7l-8 6.3z"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7.5a5 5 0 0 1 10 0V10h.5A1.5 1.5 0 0 1 19 11.5v8a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-8A1.5 1.5 0 0 1 6.5 10zm2 0h6V7.5a3 3 0 0 0-6 0z"/><circle cx="12" cy="15" r="1.6" fill="#033a42"/></svg>',
+    userPlus: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9.5" cy="7.5" r="4.2"/><path d="M1.5 21c0-4.6 3.4-7.4 8-7.4 1.7 0 3.2.4 4.4 1.1V21z"/><path d="M19 11v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3 7.2 5H4.5A2.5 2.5 0 0 0 2 7.5v11A2.5 2.5 0 0 0 4.5 21h15a2.5 2.5 0 0 0 2.5-2.5v-11A2.5 2.5 0 0 0 19.5 5h-2.7L15 3zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>',
+    google: '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>'
+  };
+
+  var seed = function () {
+    return { tasks: [], books: [], subjects: ['Arabic', 'English', 'Physics', 'Chemistry', 'Biology'], name: '', lang: 'ar', sound: true, vol: 60, nid: 1 };
+  };
+
+  var clean = function (v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 30); };
+  var cyrb = function (s, seedv) {
+    var h1 = 0xdeadbeef ^ seedv, h2 = 0x41c6ce57 ^ seedv;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 2654435761);
+      h2 = Math.imul(h2 ^ c, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return ('00000000' + (h1 >>> 0).toString(16)).slice(-8) + ('00000000' + (h2 >>> 0).toString(16)).slice(-8);
+  };
+  var keyOf = function (name) {
+    var norm = clean(name).toLowerCase();
+    var handle = /^[a-z0-9_]{3,20}$/.test(norm) ? norm : ('u' + cyrb(norm, 7) + cyrb(norm, 19)).slice(0, 20);
+    return { handle: handle, email: handle + '@nexus.app' };
+  };
+  var autoHandle = function (h) { return /^u[0-9a-f]{19}$/.test(h || ''); };
 
   A.onChange = function (fn) { A.listeners.push(fn); };
   function emit() {
@@ -27,122 +92,341 @@
   async function ensureProfile(u) {
     var p = await A.sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
     if (p.data) return p.data;
-    var nm = (u.email || 'user').split('@')[0];
-    var q = await A.sb.from('profiles').upsert({ id: u.id, name: nm, handle: (nm.replace(/\W/g, '_') + '_' + u.id.slice(0, 4)).toLowerCase().slice(0, 20) }).select().single();
+    var m = u.user_metadata || {};
+    var base = (u.email || 'user').split('@')[0];
+    var nm = clean(m.display_name || m.full_name || m.name || base);
+    if (nm.length < 2) nm = 'User';
+    var hd = (base.replace(/\W/g, '_') + '_' + u.id.slice(0, 4)).toLowerCase().slice(0, 20);
+    if (hd.length < 3) hd = 'user_' + u.id.slice(0, 4);
+    var q = await A.sb.from('profiles').upsert({ id: u.id, name: nm, handle: hd }).select().single();
     return q.data;
   }
 
-  A.signOut = async function () { if (A.sb) await A.sb.auth.signOut(); };
+  function applyToSite(p) {
+    var j = null;
+    try { j = JSON.parse(ls.get(SITE_KEY) || 'null'); } catch (e) { j = null; }
+    if (!j || !j.tasks) j = seed();
+    j.name = p.name;
+    if (p.avatar) { j.avatar = p.avatar; ls.set(PHOTO_KEY, p.avatar); }
+    else { delete j.avatar; ls.del(PHOTO_KEY); }
+    ls.set(SITE_KEY, JSON.stringify(j));
+    ls.set(APPLIED, A.session.user.id);
+  }
 
-  A.ready = (async function () {
-    if (!A.enabled) return;
-    if (!window.supabase) await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
-    A.sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
-    var r = await A.sb.auth.getSession();
-    if (r.data.session) { A.session = r.data.session; A.profile = await ensureProfile(r.data.session.user); }
-    A.sb.auth.onAuthStateChange(async function (ev, s) {
-      if (busy) return;
-      if (ev === 'SIGNED_OUT') { A.session = null; A.profile = null; emit(); }
-      else if (ev === 'SIGNED_IN' && s && !A.session) { A.session = s; A.profile = await ensureProfile(s.user); emit(); }
-      else if (s) A.session = s;
-    });
-  })().catch(function () { A.failed = true; });
+  function cleanUrl() {
+    try {
+      var u = new URL(location.href), hit = false;
+      ['code', 'error', 'error_code', 'error_description'].forEach(function (k) { if (u.searchParams.has(k)) { u.searchParams.delete(k); hit = true; } });
+      if (hit) history.replaceState(null, '', u.pathname + u.search);
+    } catch (e) {}
+  }
 
-  function close() { var o = document.getElementById('nxAuth'); if (o) o.remove(); }
+  A.signOut = async function () {
+    ls.del(APPLIED);
+    try { if (A.sb) await A.sb.auth.signOut(); } catch (e) {}
+    location.reload();
+  };
 
-  A.open = function (o) {
+  function gateEl() {
+    var el = document.getElementById('nxGate');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'nxGate';
+      el.className = 'nxg';
+      el.setAttribute('dir', 'rtl');
+      el.setAttribute('lang', 'ar');
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function closeGate() {
+    var el = document.getElementById('nxGate');
+    if (el) el.remove();
+    root.classList.remove('nx-gate');
+  }
+  function brand() {
+    return '<div class="nxg-brand"><img src="assets/img/emblem.webp?v=4" alt=""><div class="nxg-name">NEXUS</div><div class="nxg-tag"><i></i><span>Your Study Zone</span><i></i></div></div>';
+  }
+  function fld(name, type, ph, icon, ac, ltr, eye) {
+    return '<label class="nxg-fld' + (eye ? ' has-eye' : '') + '"><span class="nxg-ic">' + icon + '</span><input name="' + name + '" type="' + type + '" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="' + ac + '"' + (ltr ? ' class="ltr" autocapitalize="none" spellcheck="false"' : '') + ' maxlength="' + (type === 'password' ? 72 : 60) + '">' + (eye ? '<button type="button" class="nxg-eye" data-eye="1" aria-label="' + T.show + '">' + IC.eye + '</button>' : '') + '</label>';
+  }
+  var coarse = function () { return window.matchMedia && matchMedia('(pointer:coarse)').matches; };
+
+  function errText(e, mode) {
+    var m = String((e && e.message) || '');
+    if (/failed to fetch|network|load failed/i.test(m)) return T.net;
+    if (/already registered|already been registered|duplicate|23505/i.test(m) || (e && e.code === '23505')) return T.taken;
+    if (mode === 'login' || /invalid login/i.test(m)) return T.wrong;
+    return /[\u0600-\u06FF]/.test(m) ? m : T.fail;
+  }
+
+  function openGate(o) {
     o = o || {};
-    if (!A.enabled || A.failed) return;
-    close();
-    var state = { signup: o.mode === 'signup', first: o.from === 'first' };
-    var el = document.createElement('div');
-    el.id = 'nxAuth'; el.className = 'nxa';
-    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'nxaT');
-    document.body.appendChild(el);
-    var leave = function () { if (state.first) store.set(SKIP, '1'); close(); };
-    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') leave(); });
-    el.addEventListener('mousedown', function (e) { if (e.target === el) leave(); });
+    var st = { signup: o.mode === 'signup', closable: !!o.closable, offline: !!o.offline };
+    var el = gateEl();
+    el.onkeydown = function (e) { if (e.key === 'Escape' && st.closable) closeGate(); };
+
+    function leave() {
+      if (st.offline) ss.set(BYPASS, '1');
+      closeGate();
+    }
 
     function draw() {
-      var s = state.signup;
-      el.setAttribute('dir', isAr() ? 'rtl' : 'ltr');
-      el.innerHTML = '<div class="nxa-card"><div class="nxa-wm">NEXUS</div><h2 id="nxaT">' + tx(s ? 'tSignup' : 'tLogin') + '</h2><p class="nxa-sub">' + tx(s ? 'sSignup' : 'sLogin') + '</p>' +
-        '<form class="nxa-f" id="nxaF">' +
-        (s ? '<label for="nxaN">' + tx('dname') + '</label><input id="nxaN" name="n" required minlength="2" maxlength="30" autocomplete="name" value="' + esc(siteName()) + '">' : '') +
-        '<label for="nxaH">' + tx('handle') + '</label><input id="nxaH" name="h" required pattern="[a-zA-Z0-9_]{3,20}" dir="ltr" autocapitalize="none" autocomplete="username">' +
-        '<label for="nxaP">' + tx('password') + '</label><div class="nxa-pw"><input id="nxaP" name="p" type="password" required minlength="6" dir="ltr" autocomplete="' + (s ? 'new-password' : 'current-password') + '"><button type="button" class="nxa-eye" id="nxaEye" aria-label="' + tx('show') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>' +
-        '<div class="ch-err" id="nxaE" role="alert"></div><button class="ch-btn" id="nxaGo">' + tx(s ? 'tSignup' : 'tLogin') + '</button></form>' +
-        '<button type="button" class="nxa-tg" id="nxaTg">' + tx(s ? 'toL' : 'toS') + '</button>' +
-        (state.first ? '<p class="nxa-note">' + tx('note') + '</p>' : '') +
-        '<button type="button" class="nxa-skip" id="nxaSk">' + tx(state.first ? 'skip' : 'cancel') + '</button></div>';
-      var f = el.querySelector('#nxaF'), pw = el.querySelector('#nxaP');
-      el.querySelector('#nxaEye').onclick = function () { pw.type = pw.type === 'password' ? 'text' : 'password'; };
-      el.querySelector('#nxaTg').onclick = function () { state.signup = !state.signup; draw(); };
-      el.querySelector('#nxaSk').onclick = leave;
+      var s = st.signup;
+      el.innerHTML = '<div class="nxg-wrap">' + brand() +
+        '<form class="nxg-card" id="nxgF" novalidate aria-label="' + (s ? T.pSignup : T.pLogin) + '">' +
+        '<div class="nxg-pill">' + IC.userPlus + '<span>' + (s ? T.pSignup : T.pLogin) + '</span></div>' +
+        fld('n', 'text', T.user, IC.user, 'username', false, false) +
+        (s ? fld('e', 'email', T.mail, IC.mail, 'email', true, false) : '') +
+        fld('p', 'password', T.pass, IC.lock, s ? 'new-password' : 'current-password', true, true) +
+        (s ? fld('c', 'password', T.pass2, IC.lock, 'new-password', true, true) : '') +
+        (s ? '<label class="nxg-terms"><input type="checkbox" name="t"><span>' + T.terms + '</span></label>' : '') +
+        '<p class="nxg-err" id="nxgE" role="alert"></p>' +
+        '<button class="nxg-btn" id="nxgGo" type="submit"><span>' + (s ? T.create : T.go) + '</span>' + (s ? IC.userPlus : '') + '</button>' +
+        '<div class="nxg-or">' + T.or + '</div>' +
+        '<button class="nxg-btn nxg-ghost" id="nxgG" type="button">' + IC.google + '<span>' + (s ? T.google : T.googleIn) + '</span></button>' +
+        '<div class="nxg-sw"><span>' + (s ? T.haveAcc : T.noAcc) + '</span><button type="button" id="nxgTg">' + (s ? T.toLogin : T.toSignup) + '</button></div>' +
+        ((st.closable || st.offline) ? '<button type="button" class="nxg-link" id="nxgLv">' + (st.offline ? T.offline : T.cancel) + '</button>' : '') +
+        '</form></div>';
+      var f = el.querySelector('#nxgF');
       f.onsubmit = submit;
-      var first = f.querySelector('input'); if (first) first.focus();
+      el.querySelector('#nxgTg').onclick = function () { st.signup = !st.signup; draw(); };
+      el.querySelector('#nxgG').onclick = google;
+      var lv = el.querySelector('#nxgLv');
+      if (lv) lv.onclick = leave;
+      Array.prototype.forEach.call(el.querySelectorAll('[data-eye]'), function (b) {
+        b.onclick = function () { var i = b.parentNode.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; };
+      });
+      if (!coarse()) { var first = f.querySelector('input'); if (first) first.focus(); }
+    }
+
+    async function google() {
+      var err = el.querySelector('#nxgE');
+      err.textContent = '';
+      if (!A.sb) { err.textContent = T.net; return; }
+      try {
+        var r = await A.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+        if (r.error) throw r.error;
+      } catch (e) {
+        err.textContent = /failed to fetch|network/i.test(String(e && e.message)) ? T.net : T.eGoogle;
+      }
     }
 
     async function submit(ev) {
       ev.preventDefault();
-      var f = ev.target, s = state.signup, h = f.h.value.trim().toLowerCase(), p = f.p.value, err = el.querySelector('#nxaE'), btn = el.querySelector('#nxaGo');
-      err.textContent = ''; btn.disabled = true; busy = true;
+      var f = ev.target, s = st.signup, err = el.querySelector('#nxgE'), btn = el.querySelector('#nxgGo');
+      var name = clean(f.n.value), pass = f.p.value;
+      var bad = function (m) { err.textContent = m; };
+      err.textContent = '';
+      if (name.length < 2) return bad(T.eName);
+      if (pass.length < 6) return bad(T.ePass);
+      var em = '';
+      if (s) {
+        if (pass !== f.c.value) return bad(T.eMatch);
+        em = f.e.value.trim();
+        if (em && !/^\S+@\S+\.\S+$/.test(em)) return bad(T.eMail);
+        if (!f.t.checked) return bad(T.eTerms);
+      }
+      if (!A.sb) return bad(T.net);
+      var k = keyOf(name);
+      btn.disabled = true; btn.classList.add('is-load'); busy = true;
+      var ok = false;
       try {
-        var email = h + '@nexus.app';
         if (s) {
-          var t0 = await A.sb.from('profiles').select('id').eq('handle', h).maybeSingle();
-          if (t0.data) throw new Error(tx('taken'));
-          var r = await A.sb.auth.signUp({ email: email, password: p });
+          var r = await A.sb.auth.signUp({ email: k.email, password: pass, options: { data: { display_name: name, contact_email: em || null } } });
           if (r.error) throw r.error;
           var ses = r.data.session;
           if (!ses) {
-            var l0 = await A.sb.auth.signInWithPassword({ email: email, password: p });
-            if (l0.error) throw l0.error;
+            var l0 = await A.sb.auth.signInWithPassword({ email: k.email, password: pass });
+            if (l0.error) throw new Error('already registered');
             ses = l0.data.session;
           }
-          var q = await A.sb.from('profiles').insert({ id: ses.user.id, name: f.n.value.trim(), handle: h }).select().single();
+          var q = await A.sb.from('profiles').insert({ id: ses.user.id, name: name, handle: k.handle }).select().single();
           if (q.error) throw q.error;
           A.session = ses; A.profile = q.data;
         } else {
-          var l = await A.sb.auth.signInWithPassword({ email: email, password: p });
-          if (l.error) throw new Error(tx('wrong'));
-          A.session = l.data.session; A.profile = await ensureProfile(l.data.user);
+          var l = await A.sb.auth.signInWithPassword({ email: k.email, password: pass });
+          if (l.error) throw l.error;
+          A.session = l.data.session;
+          A.profile = await ensureProfile(l.data.user);
+          if (!A.profile) throw new Error('profile');
         }
-        store.set(SKIP, '1');
-        close();
-        emit();
+        ok = true;
       } catch (e) {
-        err.textContent = (e && e.message) || tx('fail');
+        bad(errText(e, s ? 'signup' : 'login'));
       } finally {
-        busy = false; btn.disabled = false;
+        busy = false;
+        btn.disabled = false; btn.classList.remove('is-load');
       }
+      if (ok) await finishLogin();
     }
     draw();
+  }
+
+  function photoStep(name, presetImg) {
+    return new Promise(function (resolve) {
+      var el = gateEl();
+      var letter = (name || 'N').trim().charAt(0).toUpperCase() || 'N';
+      el.onkeydown = null;
+      el.innerHTML = '<div class="nxg-wrap">' + brand() +
+        '<div class="nxg-card">' +
+        '<div class="nxg-pill">' + IC.camera + '<span>' + T.pPhoto + '</span></div>' +
+        '<p class="nxg-hi">' + esc(T.hi.replace('{n}', name)) + '</p>' +
+        '<p class="nxg-sub">' + T.photoSub + '</p>' +
+        '<div class="nxg-crop" id="nxgCr"><canvas width="480" height="480"></canvas><div class="nxg-ph">' + esc(letter) + '</div></div>' +
+        '<input class="nxg-zoom" id="nxgZ" type="range" min="1" max="3" step="0.01" value="1" aria-label="' + T.zoom + '">' +
+        '<p class="nxg-drag" id="nxgD">' + T.drag + '</p>' +
+        '<input id="nxgFile" type="file" accept="image/*" hidden>' +
+        '<p class="nxg-err" id="nxgE" role="alert"></p>' +
+        '<button class="nxg-btn nxg-ghost" id="nxgPick" type="button">' + IC.camera + '<span>' + T.pick + '</span></button>' +
+        '<button class="nxg-btn" id="nxgSave" type="button" disabled><span>' + T.save + '</span></button>' +
+        '<button class="nxg-link" id="nxgSkip" type="button">' + T.skip + '</button>' +
+        '</div></div>';
+      var cr = el.querySelector('#nxgCr'), cv = cr.querySelector('canvas'), cx = cv.getContext('2d');
+      var zm = el.querySelector('#nxgZ'), dg = el.querySelector('#nxgD'), file = el.querySelector('#nxgFile');
+      var pick = el.querySelector('#nxgPick'), save = el.querySelector('#nxgSave'), skip = el.querySelector('#nxgSkip'), err = el.querySelector('#nxgE');
+      var st = { img: null, x: 0, y: 0, z: 1 };
+
+      function clamp() {
+        var half = Math.min(st.img.naturalWidth, st.img.naturalHeight) / st.z / 2;
+        st.x = Math.min(Math.max(st.x, half), st.img.naturalWidth - half);
+        st.y = Math.min(Math.max(st.y, half), st.img.naturalHeight - half);
+      }
+      function paint(ctx, size) {
+        var b = size / Math.min(st.img.naturalWidth, st.img.naturalHeight) * st.z;
+        clamp();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(st.img, size / 2 - st.x * b, size / 2 - st.y * b, st.img.naturalWidth * b, st.img.naturalHeight * b);
+      }
+      function setImg(img) {
+        st.img = img; st.x = img.naturalWidth / 2; st.y = img.naturalHeight / 2; st.z = 1; zm.value = 1;
+        cr.classList.add('has-img'); zm.classList.add('on'); dg.classList.add('on');
+        save.disabled = false;
+        pick.querySelector('span').textContent = T.pickOther;
+        paint(cx, cv.width);
+      }
+      if (presetImg) setImg(presetImg);
+
+      var drag = null;
+      cv.onpointerdown = function (e) { if (!st.img) return; drag = { x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} };
+      cv.onpointermove = function (e) {
+        if (!drag || !st.img) return;
+        var k = cv.width / cv.clientWidth, b = cv.width / Math.min(st.img.naturalWidth, st.img.naturalHeight) * st.z;
+        st.x -= (e.clientX - drag.x) * k / b;
+        st.y -= (e.clientY - drag.y) * k / b;
+        drag = { x: e.clientX, y: e.clientY };
+        paint(cx, cv.width);
+      };
+      cv.onpointerup = cv.onpointercancel = function () { drag = null; };
+      zm.oninput = function () { st.z = parseFloat(zm.value) || 1; paint(cx, cv.width); };
+      pick.onclick = function () { file.click(); };
+      file.onchange = async function () {
+        var f = file.files && file.files[0];
+        file.value = '';
+        if (!f) return;
+        err.textContent = '';
+        if (!/^image\//.test(f.type)) { err.textContent = T.eImg; return; }
+        var url = URL.createObjectURL(f);
+        var img = await loadImg(url, false);
+        URL.revokeObjectURL(url);
+        if (!img) { err.textContent = T.eImg; return; }
+        setImg(img);
+      };
+      save.onclick = function () {
+        if (!st.img) return;
+        save.disabled = true; save.classList.add('is-load');
+        var out = document.createElement('canvas');
+        out.width = out.height = 320;
+        paint(out.getContext('2d'), 320);
+        var d = out.toDataURL('image/jpeg', 0.86);
+        if (d.length > 150000) d = out.toDataURL('image/jpeg', 0.7);
+        resolve(d);
+      };
+      skip.onclick = function () { resolve(null); };
+      if (!coarse()) pick.focus();
+    });
+  }
+
+  function savingScreen() {
+    var el = gateEl();
+    el.innerHTML = '<div class="nxg-wrap">' + brand() + '<div class="nxg-card"><div class="nxg-pill">' + IC.userPlus + '<span>' + T.saving + '</span></div><p class="nxg-sub">&nbsp;</p></div></div>';
+  }
+
+  async function finishLogin() {
+    var u = A.session.user, p = A.profile;
+    if (!p.avatar && !ls.get(PHOTO_DONE + u.id)) {
+      var preset = null;
+      var m = u.user_metadata || {};
+      var pu = m.avatar_url || m.picture;
+      if (pu && /^https:\/\//.test(pu)) preset = await loadImg(pu, true);
+      var res = await photoStep(p.name, preset);
+      if (res) {
+        try { await A.sb.from('profiles').update({ avatar: res }).eq('id', u.id); } catch (e) {}
+        A.profile = Object.assign({}, p, { avatar: res });
+      }
+      ls.set(PHOTO_DONE + u.id, '1');
+    }
+    savingScreen();
+    applyToSite(A.profile);
+    location.reload();
+  }
+
+  A.open = function (o) {
+    o = o || {};
+    if (!A.enabled || !A.sb) return;
+    openGate({ mode: o.mode === 'signup' ? 'signup' : 'login', closable: true });
   };
+
+  A.ready = (async function () {
+    if (!A.enabled) { root.classList.remove('nx-gate'); return; }
+    if (!window.supabase) await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
+    A.sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } });
+    var r = await A.sb.auth.getSession();
+    A.sb.auth.onAuthStateChange(async function (ev, s) {
+      if (busy) return;
+      if (ev === 'SIGNED_OUT') {
+        if (!A.session) return;
+        A.session = null; A.profile = null; ls.del(APPLIED);
+        emit();
+        openGate({ mode: 'login' });
+      } else if (s) A.session = s;
+    });
+    cleanUrl();
+    if (r.data.session) {
+      A.session = r.data.session;
+      A.profile = await ensureProfile(A.session.user);
+      if (!A.profile) throw new Error('profile');
+      if (ls.get(APPLIED) !== A.session.user.id) {
+        await finishLogin();
+        return new Promise(function () {});
+      }
+      root.classList.remove('nx-gate');
+      return;
+    }
+    openGate({ mode: 'login' });
+  })().catch(function () {
+    A.failed = true;
+    if (!A.session && !ss.get(BYPASS)) openGate({ mode: 'login', offline: true });
+    else root.classList.remove('nx-gate');
+  });
 
   function renderAccount() {
     var c = document.getElementById('nxAccount'); if (!c) return;
     var p = A.profile, ok = !!(A.session && p);
-    c.innerHTML = '<div class="set-hd"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><div><h3>' + tx('accT') + '</h3><p>' + tx(ok ? 'accOn' : 'accOff') + '</p></div></div>' +
+    var handle = p && !autoHandle(p.handle) ? ' <small dir="ltr">@' + esc(p.handle) + '</small>' : '';
+    c.innerHTML = '<div class="set-hd"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><div><h3>' + ts('accT') + '</h3><p>' + ts(ok ? 'accOn' : 'accOff') + '</p></div></div>' +
       (!A.enabled || A.failed ? '' : ok
-        ? '<div class="fld"><span>' + esc(p.name) + ' <small dir="ltr">@' + esc(p.handle) + '</small></span><button class="btn ghost" type="button" id="nxaOut">' + tx('out') + '</button></div>'
-        : '<div class="fld"><span>' + tx('accHint') + '</span><button class="btn ghost" type="button" id="nxaIn">' + tx('tLogin') + '</button></div>');
+        ? '<div class="fld"><span>' + esc(p.name) + handle + '</span><button class="btn ghost" type="button" id="nxaOut">' + ts('out') + '</button></div>'
+        : '<div class="fld"><span>' + ts('accHint') + '</span><button class="btn ghost" type="button" id="nxaIn">' + ts('tLogin') + '</button></div>');
     var o = c.querySelector('#nxaOut'), i = c.querySelector('#nxaIn');
     if (o) o.onclick = function () { A.signOut(); };
     if (i) i.onclick = function () { A.open({ mode: 'login', from: 'settings' }); };
   }
 
-  function firstEntry() {
-    if (!A.enabled || A.failed || A.session || store.get(SKIP)) return;
-    var go = function () { if (!A.session && !store.get(SKIP) && !document.getElementById('nxAuth')) A.open({ mode: 'signup', from: 'first' }); };
-    if (!document.getElementById('nexa-opening')) return go();
-    var mo = new MutationObserver(function () {
-      if (!document.getElementById('nexa-opening')) { mo.disconnect(); setTimeout(go, 350); }
-    });
-    mo.observe(document.body, { childList: true });
-  }
-
-  new MutationObserver(function () { renderAccount(); var o = document.getElementById('nxAuth'); if (o) o.setAttribute('dir', isAr() ? 'rtl' : 'ltr'); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  new MutationObserver(function () { renderAccount(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   renderAccount();
-  A.ready.then(function () { renderAccount(); firstEntry(); });
+  A.ready.then(function () { renderAccount(); });
 })();
