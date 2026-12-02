@@ -39,7 +39,7 @@ begin
   if coalesce(new.raw_app_meta_data->>'provider', '') <> 'email' then
     return new;
   end if;
-  v_name := left(regexp_replace(trim(coalesce(new.raw_user_meta_data->>'display_name', split_part(new.email, '@', 1))), '\\s+', ' ', 'g'), 30);
+  v_name := left(regexp_replace(trim(coalesce(new.raw_user_meta_data->>'display_name', split_part(new.email, '@', 1))), '[[:space:]]+', ' ', 'g'), 30);
   if char_length(v_name) < 2 then
     v_name := 'User';
   end if;
