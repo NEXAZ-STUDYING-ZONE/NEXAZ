@@ -188,7 +188,7 @@
     return '<div class="nxg-brand"><img src="assets/img/emblem.webp?v=4" alt=""><div class="nxg-name">NEXUS</div><div class="nxg-tag"><i></i><span>Your Study Zone</span><i></i></div></div>';
   }
   function fld(name, type, ph, icon, ac, ltr, eye) {
-    return '<label class="nxg-fld' + (eye ? ' has-eye' : '') + '"><span class="nxg-ic">' + icon + '</span><input name="' + name + '" type="' + type + '" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="' + ac + '"' + (ltr ? ' class="ltr" autocapitalize="none" spellcheck="false"' : '') + ' maxlength="' + (type === 'password' ? 72 : 60) + '">' + (eye ? '<button type="button" class="nxg-eye" data-eye="1" aria-label="' + T.show + '">' + IC.eye + '</button>' : '') + '</label>';
+    return '<label class="nxg-fld' + (eye ? ' has-eye' : '') + '"><span class="nxg-ic">' + icon + '</span><input name="' + name + '" type="' + type + '" placeholder=" " aria-label="' + ph + '" autocomplete="' + ac + '"' + (ltr ? ' class="ltr" autocapitalize="none" spellcheck="false"' : '') + ' maxlength="' + (type === 'password' ? 72 : 60) + '"><span class="nxg-lb">' + ph + '</span>' + (eye ? '<button type="button" class="nxg-eye" data-eye="1" aria-label="' + T.show + '">' + IC.eye + '</button>' : '') + '</label>';
   }
   var coarse = function () { return window.matchMedia && matchMedia('(pointer:coarse)').matches; };
 
@@ -215,7 +215,7 @@
       var s = st.signup;
       el.innerHTML = '<div class="nxg-wrap' + (s ? ' is-signup' : '') + '">' + brand() +
         '<form class="nxg-card" id="nxgF" novalidate aria-label="' + (s ? T.pSignup : T.pLogin) + '">' +
-        '<div class="nxg-pill">' + IC.userPlus + '<span>' + (s ? T.pSignup : T.pLogin) + '</span></div>' +
+        '<div class="nxg-tabs" role="tablist"><button type="button" role="tab" class="nxg-tab" data-m="login" aria-selected="' + (!s) + '">' + T.pLogin + '</button><button type="button" role="tab" class="nxg-tab" data-m="signup" aria-selected="' + s + '">' + T.toSignup + '</button></div>' +
         fld('n', 'text', T.user, IC.user, 'username', false, false) +
         (s ? fld('e', 'email', T.mail, IC.mail, 'email', true, false) : '') +
         fld('p', 'password', T.pass, IC.lock, s ? 'new-password' : 'current-password', true, true) +
@@ -231,6 +231,9 @@
       var f = el.querySelector('#nxgF');
       f.onsubmit = submit;
       el.querySelector('#nxgTg').onclick = function () { st.signup = !st.signup; draw(); };
+      Array.prototype.forEach.call(el.querySelectorAll('.nxg-tab'), function (b) {
+        b.onclick = function () { var m = b.getAttribute('data-m') === 'signup'; if (m !== st.signup) { st.signup = m; draw(); } };
+      });
       el.querySelector('#nxgG').onclick = google;
       var lv = el.querySelector('#nxgLv');
       if (lv) lv.onclick = leave;
