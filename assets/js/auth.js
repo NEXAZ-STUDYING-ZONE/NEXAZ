@@ -266,12 +266,12 @@
 
     function draw() {
       if (st.otp) {
-        el.innerHTML = '<div class="nxg-wrap is-signup">' + brand() + '<form class="nxg-card" id="nxgOtpF" novalidate><div class="nxg-pill"><span>' + T.otpTitle + '</span></div><p class="nxg-sub">' + T.otpHint + '</p><p class="nxg-sub" dir="ltr">' + esc(st.otpEmail) + '</p><label class="nxg-fld"><span class="nxg-ic">' + IC.mail + '</span><input name="token" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" minlength="8" pattern="[0-9]{8}" placeholder=" " aria-label="' + T.otpCode + '" required><span class="nxg-lb">' + T.otpCode + '</span><i class="nxg-ul"></i></label><p class="nxg-err" id="nxgE" role="alert"></p><button class="nxg-btn" id="nxgOtpGo" type="submit"><span class="nxg-bt">' + T.otpVerify + '</span></button><button class="nxg-link" id="nxgOtpResend" type="button">' + T.otpResend + '</button><button class="nxg-link" id="nxgOtpChange" type="button">' + T.otpChangeEmail + '</button></form></div>';
+        el.innerHTML = '<div class="nxg-wrap is-signup">' + brand() + '<form class="nxg-card" id="nxgOtpF" novalidate><div class="nxg-pill"><span>' + T.otpTitle + '</span></div><p class="nxg-sub">' + T.otpHint + '</p><p class="nxg-sub" dir="ltr">' + esc(st.otpEmail) + '</p><p class="nxg-err is-info">' + T.checkEmail + '</p><label class="nxg-fld"><span class="nxg-ic">' + IC.mail + '</span><input name="token" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" minlength="8" pattern="[0-9]{8}" placeholder=" " aria-label="' + T.otpCode + '" required><span class="nxg-lb">' + T.otpCode + '</span><i class="nxg-ul"></i></label><p class="nxg-err" id="nxgE" role="alert"></p><button class="nxg-btn" id="nxgOtpGo" type="submit"><span class="nxg-bt">' + T.otpVerify + '</span></button><button class="nxg-link" id="nxgOtpResend" type="button">' + T.otpResend + '</button><button class="nxg-link" id="nxgOtpChange" type="button">' + T.otpChangeEmail + '</button></form></div>';
         el.querySelector('#nxgOtpF').onsubmit = verifyCode;
         el.querySelector('#nxgOtpResend').onclick = resendCode;
         el.querySelector('#nxgOtpChange').onclick = function () { st.otp = false; st.signup = true; draw(); var em = el.querySelector('input[name="e"]'); if (em) { em.value = st.otpEmail; em.dispatchEvent(new Event('input', { bubbles: true })); } };
         var otpInput = el.querySelector('input[name="token"]');
-        otpInput.addEventListener('input', function () { otpInput.value = otpInput.value.replace(/\\D/g, '').slice(0, 8); });
+        otpInput.addEventListener('input', function () { otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 8); });
         fitGate(); setTimeout(fitGate, 80);
         var ti = el.querySelector('input[name="token"]');
         if (!coarse() && ti) ti.focus({ preventScroll: true });
