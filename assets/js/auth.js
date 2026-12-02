@@ -300,6 +300,8 @@
     A.refreshLanguage = function () { saveForm(); draw(); restoreForm(); };
 
     function draw() {
+      el.setAttribute('dir', gl === 'ar' ? 'rtl' : 'ltr');
+      el.setAttribute('lang', gl);
       if (st.otp) {
         el.innerHTML = '<div class="nxg-wrap is-signup">' + brand() + '<form class="nxg-card" id="nxgOtpF" novalidate><div class="nxg-pill"><span>' + T.otpTitle + '</span></div><p class="nxg-sub">' + T.otpHint + '</p><p class="nxg-sub" dir="ltr">' + esc(st.otpEmail) + '</p><label class="nxg-fld"><span class="nxg-ic">' + IC.mail + '</span><input name="token" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" minlength="8" pattern="[0-9]{8}" placeholder=" " aria-label="' + T.otpCode + '" required><span class="nxg-lb">' + T.otpCode + '</span><i class="nxg-ul"></i></label><p class="nxg-err" id="nxgE" role="alert"></p><button class="nxg-btn" id="nxgOtpGo" type="submit"><span class="nxg-bt">' + T.otpVerify + '</span></button><div style="display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:12px"><button class="nxg-link" id="nxgOtpResend" type="button">' + T.otpResend + '</button><span id="nxgOtpTimer" dir="ltr" style="font-size:12px;color:#78928a;min-width:38px;text-align:center">01:30</span></div><button class="nxg-link" id="nxgOtpChange" type="button">' + T.otpChangeEmail + '</button></form></div>';
         el.querySelector('#nxgOtpF').onsubmit = verifyCode;
