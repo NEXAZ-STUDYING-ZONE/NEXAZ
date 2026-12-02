@@ -52,8 +52,13 @@
     }
   };
   var T = {};
-  var gl = 'en';
-  Object.assign(T, D.en);
+  var gl = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+  Object.assign(T, D[gl]);
+  window.addEventListener('nexa:lang', function (ev) {
+    gl = ev.detail === 'ar' ? 'ar' : 'en';
+    Object.assign(T, D[gl]);
+    if (A.refreshLanguage) A.refreshLanguage();
+  });
   var TS = {
     ar: { accT: 'الحساب', accOn: 'أنت مسجّل الدخول', accOff: 'تصفّح بدون حساب', accHint: 'سجّل الدخول لتستخدم الدردشة', tLogin: 'تسجيل الدخول', out: 'تسجيل الخروج' },
     en: { accT: 'Account', accOn: 'You are logged in', accOff: 'Browsing without an account', accHint: 'Log in to use chat', tLogin: 'Log in', out: 'Log out' }
@@ -231,6 +236,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitGate);
 
   function closeGate() {
+    A.refreshLanguage = null;
     var el = document.getElementById('nxGate');
     if (el) el.remove();
     root.classList.remove('nx-gate');
@@ -249,7 +255,7 @@
     if (/invalid.*(otp|token)|otp.*invalid|token.*invalid|invalid_token/i.test(m)) return T.otpWrong;
     if (/email not confirmed|email_not_confirmed/i.test(m)) return T.confirmRequired;
     if (/failed to fetch|network|load failed/i.test(m)) return T.net;
-    if (/already registered|already been registered|duplicate|23505/i.test(m) || (e && e.code === '23505')) return T.taken;
+    if (/username_taken|name_taken|already registered|already been registered|duplicate|23505/i.test(m) || (e && e.code === '23505')) return T.taken;
     if (mode === 'login' || /invalid login/i.test(m)) return T.wrong;
     return /[\u0600-\u06FF]/.test(m) ? m : T.fail;
   }
@@ -289,6 +295,8 @@
         }
       });
     }
+
+    A.refreshLanguage = function () { saveForm(); draw(); restoreForm(); };
 
     function draw() {
       if (st.otp) {
@@ -353,7 +361,7 @@
 
     function startResendCooldown() {
       if (st.resendTimer) clearInterval(st.resendTimer);
-      st.resendUntil = Date.now() + 90000;
+      if (arguments.length && arguments[0] === true || !st.resendUntil || st.resendUntil <= Date.now()) st.resendUntil = Date.now() + 90000;
       var b = el.querySelector('#nxgOtpResend'), t = el.querySelector('#nxgOtpTimer');
       function tick() {
         var left = Math.max(0, st.resendUntil - Date.now());
@@ -399,7 +407,7 @@
         var r = await A.sb.auth.resend({ type: 'signup', email: st.otpEmail });
         if (r.error) throw r.error;
         err.textContent = T.otpSent; err.classList.add('is-info');
-        startResendCooldown();
+        startResendCooldown(true);
       } catch (e) {
         err.classList.remove('is-info'); err.textContent = errText(e, 'signup');
         b.disabled = false;
@@ -430,6 +438,9 @@
       btn.disabled = true; btn.classList.add('is-load'); busy = true;
       try {
         if (s) {
+          var nameCheck = await A.sb.rpc('nexus_username_taken', { p_handle: k.handle });
+          if (nameCheck.error) throw nameCheck.error;
+          if (nameCheck.data === true) throw new Error('username_taken');
           var r = await A.sb.auth.signUp({ email: em, password: pass, options: { emailRedirectTo: location.origin + location.pathname, data: { display_name: name, handle: k.handle } } });
           if (r.error) throw r.error;
           if (!r.data.session) {
