@@ -256,12 +256,38 @@
 
   function openGate(o) {
     o = o || {};
-    var st = { signup: o.mode === 'signup', closable: !!o.closable, otp: false, otpEmail: '', resendUntil: 0, resendTimer: null };
+    var st = { signup: o.mode === 'signup', closable: !!o.closable, otp: false, otpEmail: '', resendUntil: 0, resendTimer: null, formData: {} };
     var el = gateEl();
     el.onkeydown = function (e) { if (e.key === 'Escape' && st.closable) closeGate(); };
 
     function leave() {
       closeGate();
+    }
+
+    function saveForm() {
+      var f = el.querySelector('#nxgF');
+      if (!f) return;
+      ['n', 'e', 'p', 'c'].forEach(function (name) {
+        var field = f.querySelector('[name="' + name + '"]');
+        if (field) st.formData[name] = field.value;
+      });
+      var terms = f.querySelector('[name="t"]');
+      if (terms) st.formData.t = terms.checked;
+    }
+
+    function restoreForm() {
+      var f = el.querySelector('#nxgF');
+      if (!f) return;
+      Object.keys(st.formData).forEach(function (name) {
+        var field = f.querySelector('[name="' + name + '"]');
+        if (!field) return;
+        if (name === 't') field.checked = !!st.formData[name];
+        else {
+          field.value = st.formData[name];
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+          field.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
     }
 
     function draw() {
@@ -270,7 +296,7 @@
         el.querySelector('#nxgOtpF').onsubmit = verifyCode;
         el.querySelector('#nxgOtpResend').onclick = resendCode;
         startResendCooldown();
-        el.querySelector('#nxgOtpChange').onclick = function () { if (st.resendTimer) clearInterval(st.resendTimer); st.resendTimer = null; st.resendUntil = 0; st.otp = false; st.signup = true; draw(); var em = el.querySelector('input[name="e"]'); if (em) { em.value = st.otpEmail; em.dispatchEvent(new Event('input', { bubbles: true })); } };
+        el.querySelector('#nxgOtpChange').onclick = function () { if (st.resendTimer) clearInterval(st.resendTimer); st.resendTimer = null; st.resendUntil = 0; st.otp = false; st.signup = true; draw(); restoreForm(); var em = el.querySelector('input[name="e"]'); if (em) { em.value = st.otpEmail; em.dispatchEvent(new Event('input', { bubbles: true })); } };
         var otpInput = el.querySelector('input[name="token"]');
         otpInput.addEventListener('input', function () { otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 8); });
         fitGate(); setTimeout(fitGate, 80);
@@ -298,9 +324,9 @@
       var emailField = f.querySelector('input[name="e"]');
       if (emailField) emailField.required = true;
       f.onsubmit = submit;
-      el.querySelector('#nxgTg').onclick = function () { st.signup = !st.signup; draw(); };
+      el.querySelector('#nxgTg').onclick = function () { saveForm(); st.signup = !st.signup; draw(); restoreForm(); };
       Array.prototype.forEach.call(el.querySelectorAll('.nxg-tab'), function (b) {
-        b.onclick = function () { var m = b.getAttribute('data-m') === 'signup'; if (m !== st.signup) { st.signup = m; draw(); } };
+        b.onclick = function () { var m = b.getAttribute('data-m') === 'signup'; if (m !== st.signup) { saveForm(); st.signup = m; draw(); restoreForm(); } };
       });
       el.querySelector('#nxgG').onclick = google;
       var lv = el.querySelector('#nxgLv');
@@ -331,7 +357,7 @@
       var b = el.querySelector('#nxgOtpResend'), t = el.querySelector('#nxgOtpTimer');
       function tick() {
         var left = Math.max(0, st.resendUntil - Date.now());
-        if (b) b.disabled = left > 0;
+        if (b) { b.disabled = left > 0; b.style.color = left > 0 ? '#244b40' : ''; b.style.fontWeight = left > 0 ? '700' : ''; }
         if (t) {
           var seconds = Math.ceil(left / 1000);
           t.textContent = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
@@ -383,6 +409,7 @@
     async function submit(ev) {
       ev.preventDefault();
       var f = ev.target, s = st.signup, err = el.querySelector('#nxgE'), btn = el.querySelector('#nxgGo');
+      saveForm();
       var name = clean(f.n.value), loginId = String(f.n.value || '').trim(), pass = f.p.value;
       var bad = function (m) { err.textContent = m; };
       err.textContent = '';
