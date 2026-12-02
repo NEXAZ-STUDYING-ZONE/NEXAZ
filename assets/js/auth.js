@@ -429,7 +429,7 @@
         if (pass !== f.c.value) return bad(T.eMatch);
         em = String(f.e.value || '').trim().toLowerCase();
         if (!em || em.indexOf('@') < 1 || em.lastIndexOf('.') < em.indexOf('@') + 2 || em.indexOf(' ') > -1) return bad(T.eMail);
-        if (st.changedFromOtpEmail && em === st.changedFromOtpEmail.toLowerCase()) return bad(T.emailUnchanged);
+        if (st.changedFromOtpEmail && em === st.changedFromOtpEmail.toLowerCase()) { st.otp = true; draw(); return; }
         if (!f.t.checked) return bad(T.eTerms);
       } else if (loginId.indexOf('@') > -1 && (loginId.indexOf('@') < 1 || loginId.lastIndexOf('.') < loginId.indexOf('@') + 2 || loginId.indexOf(' ') > -1)) {
         return bad(T.eMail);
