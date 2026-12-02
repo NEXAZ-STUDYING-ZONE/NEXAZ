@@ -11121,3 +11121,14 @@ nav#nav{padding-inline:14px;scroll-padding-inline:20px;-webkit-mask-image:linear
 .nx-uname {
     font-family: 'Lemonada', Manrope, Alexandria, system-ui, sans-serif !important
 }
+
+
+.nx-lang-toggle{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2147483601;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 13px;border:1px solid rgba(116,224,204,.55);border-radius:999px;background:linear-gradient(135deg,rgba(248,255,253,.96),rgba(218,245,237,.92));color:#244b40;font:700 13px/1 Manrope,Arial,sans-serif;letter-spacing:.01em;box-shadow:0 5px 18px rgba(20,68,57,.16),inset 0 1px 0 rgba(255,255,255,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.nx-lang-toggle:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,68,57,.22),inset 0 1px 0 rgba(255,255,255,.95)}
+.nx-lang-toggle:active{transform:scale(.96)}
+.nx-lang-globe{width:19px;height:19px;display:grid;place-items:center}
+.nx-lang-globe svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nx-lang-arrows{font-size:16px;opacity:.65;line-height:1}
+html[data-theme=dark] .nx-lang-toggle{background:linear-gradient(135deg,rgba(33,58,52,.96),rgba(19,43,38,.94));color:#d7fff0;border-color:rgba(116,224,204,.35);box-shadow:0 5px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08)}
+html.nx-gate body>#nxLanguageToggle{visibility:visible}
+@media(max-width:480px){.nx-lang-toggle{top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));min-height:38px;padding:0 11px;gap:7px;font-size:12px}}
