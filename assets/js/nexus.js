@@ -221,6 +221,16 @@
                 'Remove': 'إزالة',
                 'Dark mode': 'الوضع الداكن',
                 'Photo updated': 'تم تحديث الصورة',
+                'Change username': 'تغيير اسم المستخدم',
+                'Enter your password to confirm the change': 'أدخل كلمة المرور لتأكيد التغيير',
+                'Password': 'كلمة المرور',
+                'Confirm': 'تأكيد',
+                'Wrong password': 'كلمة المرور غير صحيحة',
+                'This username is already taken': 'اسم المستخدم مستخدم بالفعل',
+                'Username updated': 'تم تحديث اسم المستخدم',
+                'Username is too short': 'اسم المستخدم قصير جدًا',
+                'Something went wrong, try again': 'حدث خطأ، حاول مرة أخرى',
+                'Cannot reach the server': 'تعذر الاتصال بالخادم',
                 'Crop photo': 'اقتصاص الصورة',
                 'Zoom': 'التكبير',
                 'Drag to reposition, scroll or pinch to zoom': 'اسحب لتحريك الصورة، وكبّر بالعجلة أو بإصبعين',
@@ -1001,10 +1011,122 @@
                 };
                 setTimeout(tryFocus, 200)
             });
+            const acct = () => window.NXAuth && NXAuth.session && NXAuth.profile ? NXAuth : null;
+            const askPassword = newName => new Promise(resolve => {
+                const A = acct();
+                const root = document.createElement('div');
+                root.className = 'nx-crop';
+                root.setAttribute('role', 'dialog');
+                root.setAttribute('aria-modal', 'true');
+                root.innerHTML = '<form class="nx-crop-card nx-pw" novalidate><div class="nx-crop-hd"><b></b></div><p class="nx-pw-t"></p><input class="nx-pw-i" type="password" autocomplete="current-password" enterkeyhint="done"><p class="nx-pw-e" role="alert"></p><div class="nx-crop-ft"><button type="button" class="btn ghost" data-a="cancel"></button><button type="submit" class="btn" data-a="ok"></button></div></form>';
+                root.querySelector('.nx-crop-hd b').textContent = tr('Change username');
+                root.querySelector('.nx-pw-t').textContent = tr('Enter your password to confirm the change');
+                const inp = root.querySelector('input'),
+                    err = root.querySelector('.nx-pw-e'),
+                    ok = root.querySelector('[data-a="ok"]'),
+                    cn = root.querySelector('[data-a="cancel"]');
+                inp.placeholder = tr('Password');
+                inp.setAttribute('aria-label', tr('Password'));
+                cn.textContent = tr('Cancel');
+                ok.textContent = tr('Confirm');
+                const prevOverflow = document.body.style.overflow;
+                document.body.style.overflow = 'hidden';
+                document.body.appendChild(root);
+                requestAnimationFrame(() => root.classList.add('in'));
+                let closed = false;
+                const finish = v => {
+                    if (closed) return;
+                    closed = true;
+                    document.removeEventListener('keydown', onKey, true);
+                    document.body.style.overflow = prevOverflow;
+                    root.classList.remove('in');
+                    setTimeout(() => root.remove(), 220);
+                    resolve(v)
+                };
+                const onKey = e => {
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        finish(false)
+                    }
+                };
+                document.addEventListener('keydown', onKey, true);
+                cn.onclick = () => finish(false);
+                root.addEventListener('pointerdown', e => {
+                    if (e.target === root) finish(false)
+                });
+                root.querySelector('form').onsubmit = async e => {
+                    e.preventDefault();
+                    if (!inp.value) {
+                        err.textContent = tr('Wrong password');
+                        inp.focus();
+                        return
+                    }
+                    err.textContent = '';
+                    ok.disabled = cn.disabled = true;
+                    try {
+                        await A.changeName(newName, inp.value);
+                        finish(true)
+                    } catch (x) {
+                        ok.disabled = cn.disabled = false;
+                        const c = x && x.code;
+                        err.textContent = tr(c === 'wrong' ? 'Wrong password' : c === 'taken' ? 'This username is already taken' : c === 'net' ? 'Cannot reach the server' : 'Something went wrong, try again');
+                        if (c === 'wrong') {
+                            inp.value = '';
+                            inp.focus()
+                        }
+                    }
+                };
+                setTimeout(() => inp.focus({
+                    preventScroll: true
+                }), 240)
+            });
+            const commitName = async () => {
+                const A = acct();
+                if (!A) return;
+                const inp = $('#nameIn'),
+                    v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 24),
+                    cur = A.profile.name;
+                if (v === cur) {
+                    inp.value = cur;
+                    return
+                }
+                if (v.length < 2) {
+                    inp.value = cur;
+                    toast(tr('Username is too short'));
+                    return
+                }
+                let ok = false;
+                if (A.needsPassword()) ok = await askPassword(v);
+                else {
+                    try {
+                        await A.changeName(v, '');
+                        ok = true
+                    } catch (x) {
+                        toast(tr(x && x.code === 'taken' ? 'This username is already taken' : 'Something went wrong, try again'))
+                    }
+                }
+                inp.value = ok ? v : cur;
+                if (ok) {
+                    S.name = v;
+                    save();
+                    syncProfile();
+                    SFX.add();
+                    toast(tr('Username updated'))
+                }
+            };
             $('#nameIn').oninput = e => {
+                if (acct()) return;
                 S.name = e.target.value.slice(0, 24);
                 syncProfile();
                 save()
+            };
+            $('#nameIn').onchange = commitName;
+            $('#nameIn').onkeydown = e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    e.target.blur()
+                }
             };
             {
                 const openCropper = file => new Promise(resolve => {
@@ -1067,7 +1189,10 @@
                             paint()
                         };
                         const layout = keep => {
-                            SZ = Math.max(220, Math.min(340, window.innerWidth - 68));
+                            const vw = window.innerWidth,
+                                vh = window.visualViewport ? window.visualViewport.height : window.innerHeight,
+                                land = vw > vh && vh < 560;
+                            SZ = land ? Math.max(150, Math.min(340, vh - 56)) : Math.max(150, Math.min(340, vw - 68, vh - 270));
                             C = SZ - M * 2;
                             stage.style.width = stage.style.height = SZ + 'px';
                             mask.style.left = mask.style.top = M + 'px';

@@ -4,11 +4,11 @@
   var SITE_KEY = 'nexa.site.v1';
   var APPLIED = 'nx.auth.applied';
   var PHOTO_DONE = 'nx.auth.photo.';
-  var BYPASS = 'nx.gate.bypass';
+  var KEEP = 'nx.auth.keep';
   var PHOTO_KEY = 'nexa-profile-photo-v1';
   var root = document.documentElement;
   var A = window.NXAuth = { enabled: !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY), failed: false, sb: null, session: null, profile: null, listeners: [] };
-  var busy = false;
+  var busy = false, manualOut = false;
 
   var isAr = function () { return document.documentElement.lang === 'ar'; };
   var wrap = function (s) {
@@ -142,10 +142,52 @@
     } catch (e) {}
   }
 
+  var keepSession = function (s) {
+    if (s && s.access_token && s.refresh_token) ls.set(KEEP, JSON.stringify({ a: s.access_token, r: s.refresh_token }));
+  };
+  var hasStored = function () {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (/^sb-.+-auth-token$/.test(k) && /refresh_token/.test(localStorage.getItem(k) || '')) return true;
+      }
+    } catch (e) {}
+    return false;
+  };
+
   A.signOut = async function () {
+    manualOut = true;
     ls.del(APPLIED);
-    try { if (A.sb) await A.sb.auth.signOut(); } catch (e) {}
+    ls.del(KEEP);
+    try { if (A.sb) await A.sb.auth.signOut({ scope: 'local' }); } catch (e) {}
     location.reload();
+  };
+
+  A.needsPassword = function () {
+    var u = A.session && A.session.user, m = (u && u.app_metadata) || {};
+    return !!u && ((m.providers || []).indexOf('email') > -1 || m.provider === 'email');
+  };
+
+  A.changeName = async function (newName, pass) {
+    var nm = clean(newName);
+    var fail = function (c) { var e = new Error(c); e.code = c; return e; };
+    if (nm.length < 2) throw fail('short');
+    if (!A.sb || !A.session) throw fail('net');
+    var k = keyOf(nm), r;
+    try {
+      r = await A.sb.rpc('change_username', { p_name: nm, p_handle: k.handle, p_email: k.email, p_pass: pass || '' });
+    } catch (e) { throw fail('net'); }
+    if (r.error) {
+      var m = String(r.error.message || '');
+      if (/wrong_password/.test(m)) throw fail('wrong');
+      if (/name_taken/.test(m) || r.error.code === '23505') throw fail('taken');
+      if (/failed to fetch|network/i.test(m)) throw fail('net');
+      throw fail('fail');
+    }
+    try { var rs = await A.sb.auth.refreshSession(); if (rs.data && rs.data.session) { A.session = rs.data.session; keepSession(A.session); } } catch (e) {}
+    A.profile = Object.assign({}, A.profile, { name: nm, handle: k.handle });
+    emit();
+    return A.profile;
   };
 
   function gateEl() {
@@ -159,6 +201,7 @@
       el.setAttribute('role', 'dialog');
       el.setAttribute('aria-modal', 'true');
       document.body.appendChild(el);
+      root.classList.add('nx-gate');
     }
     return el;
   }
@@ -188,7 +231,7 @@
     return '<div class="nxg-brand"><img src="assets/img/emblem.webp?v=4" alt=""><div class="nxg-name">NEXUS</div><div class="nxg-tag"><i></i><span>Your Study Zone</span><i></i></div></div>';
   }
   function fld(name, type, ph, icon, ac, ltr, eye) {
-    return '<label class="nxg-fld' + (eye ? ' has-eye' : '') + '"><span class="nxg-ic">' + icon + '</span><input name="' + name + '" type="' + type + '" placeholder=" " aria-label="' + ph + '" autocomplete="' + ac + '"' + (ltr ? ' class="ltr" autocapitalize="none" spellcheck="false"' : '') + ' maxlength="' + (type === 'password' ? 72 : 60) + '"><span class="nxg-lb">' + ph + '</span>' + (eye ? '<button type="button" class="nxg-eye" data-eye="1" aria-label="' + T.show + '">' + IC.eye + '</button>' : '') + '</label>';
+    return '<label class="nxg-fld' + (eye ? ' has-eye' : '') + '"><span class="nxg-ic">' + icon + '</span><input name="' + name + '" type="' + type + '" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="' + ac + '"' + (ltr ? ' class="ltr" autocapitalize="none" spellcheck="false"' : '') + ' maxlength="' + (type === 'password' ? 72 : 60) + '">' + (eye ? '<button type="button" class="nxg-eye" data-eye="1" aria-label="' + T.show + '">' + IC.eye + '</button>' : '') + '</label>';
   }
   var coarse = function () { return window.matchMedia && matchMedia('(pointer:coarse)').matches; };
 
@@ -202,12 +245,11 @@
 
   function openGate(o) {
     o = o || {};
-    var st = { signup: o.mode === 'signup', closable: !!o.closable, offline: !!o.offline };
+    var st = { signup: o.mode === 'signup', closable: !!o.closable };
     var el = gateEl();
     el.onkeydown = function (e) { if (e.key === 'Escape' && st.closable) closeGate(); };
 
     function leave() {
-      if (st.offline) ss.set(BYPASS, '1');
       closeGate();
     }
 
@@ -215,7 +257,7 @@
       var s = st.signup;
       el.innerHTML = '<div class="nxg-wrap' + (s ? ' is-signup' : '') + '">' + brand() +
         '<form class="nxg-card" id="nxgF" novalidate aria-label="' + (s ? T.pSignup : T.pLogin) + '">' +
-        '<div class="nxg-tabs" role="tablist"><button type="button" role="tab" class="nxg-tab" data-m="login" aria-selected="' + (!s) + '">' + T.pLogin + '</button><button type="button" role="tab" class="nxg-tab" data-m="signup" aria-selected="' + s + '">' + T.toSignup + '</button></div>' +
+        '<div class="nxg-pill">' + IC.userPlus + '<span>' + (s ? T.pSignup : T.pLogin) + '</span></div>' +
         fld('n', 'text', T.user, IC.user, 'username', false, false) +
         (s ? fld('e', 'email', T.mail, IC.mail, 'email', true, false) : '') +
         fld('p', 'password', T.pass, IC.lock, s ? 'new-password' : 'current-password', true, true) +
@@ -226,14 +268,11 @@
         '<div class="nxg-or">' + T.or + '</div>' +
         '<button class="nxg-btn nxg-ghost" id="nxgG" type="button">' + IC.google + '<span>' + (s ? T.google : T.googleIn) + '</span></button>' +
         '<div class="nxg-sw"><span>' + (s ? T.haveAcc : T.noAcc) + '</span><button type="button" id="nxgTg">' + (s ? T.toLogin : T.toSignup) + '</button></div>' +
-        ((st.closable || st.offline) ? '<button type="button" class="nxg-link" id="nxgLv">' + (st.offline ? T.offline : T.cancel) + '</button>' : '') +
+        (st.closable ? '<button type="button" class="nxg-link" id="nxgLv">' + T.cancel + '</button>' : '') +
         '</form></div>';
       var f = el.querySelector('#nxgF');
       f.onsubmit = submit;
       el.querySelector('#nxgTg').onclick = function () { st.signup = !st.signup; draw(); };
-      Array.prototype.forEach.call(el.querySelectorAll('.nxg-tab'), function (b) {
-        b.onclick = function () { var m = b.getAttribute('data-m') === 'signup'; if (m !== st.signup) { st.signup = m; draw(); } };
-      });
       el.querySelector('#nxgG').onclick = google;
       var lv = el.querySelector('#nxgLv');
       if (lv) lv.onclick = leave;
@@ -443,15 +482,26 @@
         if (busy) return;
         if (ev === 'SIGNED_OUT') {
           if (!A.session) return;
-          A.session = null; A.profile = null; ls.del(APPLIED);
+          if (!manualOut) {
+            var kp = null;
+            try { kp = JSON.parse(ls.get(KEEP) || 'null'); } catch (e) { kp = null; }
+            if (kp) {
+              try {
+                var rr = await A.sb.auth.setSession({ access_token: kp.a, refresh_token: kp.r });
+                if (rr.data && rr.data.session) { A.session = rr.data.session; keepSession(A.session); return; }
+              } catch (e) {}
+            }
+          }
+          A.session = null; A.profile = null; ls.del(APPLIED); ls.del(KEEP);
           emit();
           openGate({ mode: 'login' });
-        } else if (s) A.session = s;
+        } else if (s) { A.session = s; keepSession(s); }
       });
     }
     cleanUrl();
     if (r.data.session) {
       A.session = r.data.session;
+      keepSession(A.session);
       A.profile = await ensureProfile(A.session.user);
       if (!A.profile) throw new Error('profile');
       if (ls.get(APPLIED) !== A.session.user.id) {
@@ -470,9 +520,9 @@
     await connect();
   })().catch(function () {
     A.failed = true;
-    if (!A.session && !ss.get(BYPASS)) {
+    if (!A.session && !hasStored()) {
       var g = document.getElementById('nxGate');
-      if (!g || !g.querySelector('input[name=n]').value) openGate({ mode: 'login', offline: true });
+      if (!g || !g.querySelector('input[name=n]')) openGate({ mode: 'login' });
     } else closeGate();
   });
 

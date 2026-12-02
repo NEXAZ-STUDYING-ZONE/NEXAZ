@@ -18,7 +18,7 @@
       title: 'الدردشة', all: 'الكل', dm: 'محادثات', rooms: 'مجموعات', tagC: 'محادثة', tagG: 'مجموعة',
       search: 'ابحث أو ابدأ محادثة…', msg: 'اكتب رسالة…', newRoom: 'إنشاء مجموعة', name: 'اسم المجموعة',
       desc: 'الوصف (اختياري)', pass: 'كلمة المرور (اتركها فارغة لمجموعة عامة)', create: 'إنشاء', join: 'دخول',
-      cancel: 'إلغاء', wrongPass: 'كلمة المرور غير صحيحة', enterPass: 'أدخل كلمة مرور المجموعة', out: 'إعدادات الدردشة',
+      cancel: 'إلغاء', wrongPass: 'كلمة المرور غير صحيحة', enterPass: 'أدخل كلمة مرور المجموعة', out: 'إعدادات الدردشة', reacted: '{n} تفاعل بـ {e} على «{t}»',
       setTitle: 'إعدادات الدردشة', setRead: 'مؤشر القراءة', setReadD: 'عند إيقافه لن يرى الآخرون أنك قرأت رسائلهم، ولن ترى أنت قراءتهم لرسائلك.', setOnline: 'مؤشر «متصل الآن»', setOnlineD: 'عند إيقافه لن يظهر أنك متصل أو آخر ظهور لك، ولن ترى ذلك عند الآخرين.', done: 'تم', stickers: 'ملصقات', stq: 'ابحث في الملصقات…',
       setup: 'لم يتم ضبط الخادم بعد. أضف بيانات Supabase في assets/js/chat-config.js',
       offline: 'تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.',
@@ -40,7 +40,7 @@
       title: 'Chat', all: 'All', dm: 'Chat', rooms: 'Groups', tagC: 'Chat', tagG: 'Group',
       search: 'Search or start a chat…', msg: 'Type a message…', newRoom: 'New group', name: 'Group name',
       desc: 'Description (optional)', pass: 'Password (empty = public group)', create: 'Create', join: 'Join',
-      cancel: 'Cancel', wrongPass: 'Wrong password', enterPass: 'Enter the group password', out: 'Chat settings',
+      cancel: 'Cancel', wrongPass: 'Wrong password', enterPass: 'Enter the group password', out: 'Chat settings', reacted: '{n} reacted {e} to “{t}”',
       setTitle: 'Chat settings', setRead: 'Read receipts', setReadD: 'When off, others will not see that you read their messages, and you will not see theirs.', setOnline: 'Online status', setOnlineD: 'When off, your online status and last seen are hidden, and you will not see them for others.', done: 'Done', stickers: 'Stickers', stq: 'Search stickers…',
       setup: 'Server not configured. Add Supabase keys in assets/js/chat-config.js',
       offline: 'Could not reach the server. Check your connection and try again.',
@@ -67,7 +67,7 @@
   var fresh = function () {
     return {
       rooms: [], all: [], active: null, tab: 'all', msgs: [], recs: {}, rx: {}, others: 1, names: {}, avs: {},
-      pop: null, filter: '', found: [], unread: {}, edit: null, reply: null, last: {}, online: {}, seen: {}, flags: {}
+      pop: null, filter: '', found: [], unread: {}, edit: null, reply: null, last: {}, online: {}, seen: {}, flags: {}, fresh: {}, rxNote: {}, mem: []
     };
   };
   var S = fresh(), sb, me, chan = null, pres = null, mode = 'plain', booted = false, hooked = false;
@@ -495,13 +495,35 @@
     if (S.msgs.some(function (m) { return m.id === r.message_id && m.sender === me.id; })) soon();
   }
 
-  function onRx(p) {
+  async function onRx(p) {
     var r = p.eventType === 'DELETE' ? p.old : p.new;
     if (!r || !r.message_id) return;
-    if (!S.msgs.some(function (m) { return m.id === r.message_id; })) return;
-    var o = S.rx[r.message_id] || (S.rx[r.message_id] = {});
-    if (p.eventType === 'DELETE') delete o[r.user_id]; else o[r.user_id] = r.emoji;
-    soon();
+    var m = S.msgs.find(function (z) { return z.id === r.message_id; });
+    if (m) {
+      var o = S.rx[r.message_id] || (S.rx[r.message_id] = {}), prev = o[r.user_id];
+      if (p.eventType === 'DELETE') delete o[r.user_id]; else o[r.user_id] = r.emoji;
+      if (p.eventType !== 'DELETE' && r.user_id !== me.id && prev !== r.emoji) await notifyRx(m, r);
+      soon();
+      return;
+    }
+    if (p.eventType === 'DELETE' || r.user_id === me.id || !r.emoji) return;
+    try {
+      var q = await sb.from('messages').select('id,room_id,sender,kind,body,deleted_at,created_at').eq('id', r.message_id).maybeSingle();
+      if (q.data && q.data.sender === me.id) await notifyRx(q.data, r);
+    } catch (e) {}
+  }
+
+  async function notifyRx(m, r) {
+    if (!S.names[r.user_id]) await loadNames([r.user_id]);
+    var here = S.active && S.active.id === m.room_id;
+    if (here) {
+      S.fresh[m.id] = Date.now();
+      setTimeout(function () { delete S.fresh[m.id]; }, 1600);
+    }
+    if (m.sender !== me.id) return;
+    S.rxNote[m.room_id] = { name: S.names[r.user_id] || '…', emoji: r.emoji, text: snippet(m), t: Date.now() };
+    if (!(here && visible())) bump(m.room_id);
+    drawList();
   }
 
   async function pollRecs() {
@@ -527,7 +549,8 @@
   }
 
   function previewText(x) {
-    var l = S.last[x.id];
+    var l = S.last[x.id], n = S.rxNote[x.id];
+    if (n && (!l || n.t > +new Date(l.created_at))) return L.reacted.replace('{n}', n.name).replace('{e}', n.emoji).replace('{t}', n.text);
     if (!l) return x.kind === 'dm' ? '' : (x.description || (x.has_password ? L.prot : L.pub));
     var body = l.deleted_at ? L.gone : l.kind === 'gif' ? 'GIF' : (l.body || '');
     if (l.deleted_at) return body;
@@ -540,12 +563,13 @@
   }
 
   function rowHtml(x) {
-    var l = S.last[x.id], on = x.kind === 'dm' && isOn(x.peer);
+    var l = S.last[x.id], on = x.kind === 'dm' && isOn(x.peer), nt = S.rxNote[x.id], tm = l ? l.created_at : null;
+    if (nt && (!l || nt.t > +new Date(l.created_at))) tm = new Date(nt.t).toISOString();
     var u = S.unread[x.id] ? '<span class="ch-bd">' + (S.unread[x.id] > 99 ? '99+' : S.unread[x.id]) + '</span>' : '';
     var ico = x.kind === 'room' ? '<span class="ti" style="color:' + (x.has_password ? '#e0a63a' : '#2cf3ea') + '">' + ic(x.has_password ? 'lock' : 'hash', 13) + '</span>' : '';
     return '<button class="ch-it ' + (S.active && S.active.id === x.id ? 'on' : '') + '" data-r="' + x.id + '">' + avWrap(x.name, 46, x.peerAvatar, on) +
       '<div class="m"><div class="r1"><b>' + ico + '<span>' + esc(x.name || '…') + '</span></b><i class="tag">' + (x.kind === 'room' ? L.tagG : L.tagC) + '</i></div><small>' + esc(previewText(x)) + '</small></div>' +
-      '<div class="rt">' + (l ? '<time class="' + (S.unread[x.id] ? 'nw' : '') + '">' + listTime(l.created_at) + '</time>' : '') + u + '</div></button>';
+      '<div class="rt">' + (tm ? '<time class="' + (S.unread[x.id] ? 'nw' : '') + '">' + listTime(tm) + '</time>' : '') + u + '</div></button>';
   }
 
   function drawList() {
@@ -567,8 +591,8 @@
     var list = S.rooms.filter(function (x) {
       return (S.tab === 'all' || x.kind === S.tab) && (!f || (x.name || '').toLowerCase().indexOf(f) > -1);
     }).sort(function (a, b) {
-      var ta = S.last[a.id] ? +new Date(S.last[a.id].created_at) : +new Date(a.created_at || 0);
-      var tb = S.last[b.id] ? +new Date(S.last[b.id].created_at) : +new Date(b.created_at || 0);
+      var ta = Math.max(S.last[a.id] ? +new Date(S.last[a.id].created_at) : +new Date(a.created_at || 0), S.rxNote[a.id] ? S.rxNote[a.id].t : 0);
+      var tb = Math.max(S.last[b.id] ? +new Date(S.last[b.id].created_at) : +new Date(b.created_at || 0), S.rxNote[b.id] ? S.rxNote[b.id].t : 0);
       return tb - ta;
     });
     h += list.map(rowHtml).join('');
@@ -704,6 +728,7 @@
       S.msgs = (q.data || []).reverse();
       var mem = await sb.from('members').select('user_id').eq('room_id', r.id);
       S.others = Math.max(1, (mem.data || []).length - 1);
+      S.mem = (mem.data || []).map(function (x) { return x.user_id; });
       await loadFlags((mem.data || []).map(function (x) { return x.user_id; }));
       await loadNames(S.msgs.map(function (m) { return m.sender; }));
       await loadRecs();
@@ -750,6 +775,7 @@
         }
       });
     }
+    (S.mem || []).forEach(function (u) { if (u !== me.id && isOn(u)) dl[u] = 1; });
     if (Object.keys(rd).length >= need) return 'rd';
     return Object.keys(dl).length >= need ? 'dl' : 'st';
   }
@@ -803,15 +829,15 @@
     B.onclick = function (e) {
       var q = e.target.closest('.ch-qt');
       if (q) return jumpTo(+q.dataset.q);
-      var x = e.target.closest('.ch-rp');
-      if (x) return react(+x.dataset.i, x.dataset.x);
+      var x = e.target.closest('.ch-rxs');
+      if (x) return openMenu(+x.dataset.i, x.closest('.ch-m'), true);
     };
     B.onmousedown = function (e) { if (e.detail > 1 && e.target.closest('.ch-m')) e.preventDefault(); };
     B.ondblclick = function (e) {
       if (Date.now() - lastTouch < 700) return;
       var el = e.target.closest('.ch-m[data-i]');
-      if (!el || el.classList.contains('del') || e.target.closest('.ch-qt,.ch-rp')) return;
-      openMenu(+el.dataset.i, el);
+      if (!el || el.classList.contains('del') || e.target.closest('.ch-qt,.ch-rxs')) return;
+      openMenu(+el.dataset.i, el, true);
     };
     B.oncontextmenu = function (e) {
       var el = e.target.closest('.ch-m[data-i]');
@@ -841,7 +867,7 @@
       if (sw && !sw.on && !sw.moved && e.type === 'touchend') {
         var tid = +sw.el.dataset.i, now = Date.now();
         lastTouch = now;
-        if (lastTap.id === tid && now - lastTap.t < 320 && !e.target.closest('.ch-qt,.ch-rp')) { lastTap = { id: 0, t: 0 }; openMenu(tid, sw.el); }
+        if (lastTap.id === tid && now - lastTap.t < 320 && !e.target.closest('.ch-qt,.ch-rxs')) { lastTap = { id: 0, t: 0 }; openMenu(tid, sw.el, true); }
         else lastTap = { id: tid, t: now };
       }
       if (sw && sw.on) {
@@ -855,7 +881,7 @@
       }
       sw = null;
     };
-    B.onscroll = closeMenu;
+    B.onscroll = function () { if (Date.now() - menuAt > 500) closeMenu(); };
     drawHead();
     drawMsgs(true);
   }
@@ -882,17 +908,18 @@
   function rxHtml(m) {
     var o = S.rx[m.id];
     if (!o) return '';
-    var g = {}, order = [];
+    var g = {}, order = [], n = 0, mine = false;
     Object.keys(o).forEach(function (u) {
       var e = o[u];
-      if (!g[e]) { g[e] = { n: 0, mine: false }; order.push(e); }
-      g[e].n++;
-      if (u === me.id) g[e].mine = true;
+      if (!g[e]) { g[e] = 0; order.push(e); }
+      g[e]++;
+      n++;
+      if (u === me.id) mine = true;
     });
-    if (!order.length) return '';
-    return '<div class="ch-rxs">' + order.map(function (e) {
-      return '<button type="button" class="ch-rp' + (g[e].mine ? ' mine' : '') + '" data-i="' + m.id + '" data-x="' + e + '">' + e + (g[e].n > 1 ? '<b>' + g[e].n + '</b>' : '') + '</button>';
-    }).join('') + '</div>';
+    if (!n) return '';
+    order.sort(function (a, b) { return g[b] - g[a]; });
+    var fresh = S.fresh[m.id] && Date.now() - S.fresh[m.id] < 1500 ? ' ch-new' : '';
+    return '<button type="button" class="ch-rxs' + (mine ? ' mine' : '') + fresh + '" data-i="' + m.id + '" aria-label="' + L.react + '">' + order.slice(0, 3).join('') + (n > 1 ? '<b>' + n + '</b>' : '') + '</button>';
   }
 
   function drawMsgs(stick) {
@@ -906,10 +933,11 @@
       var mine = m.sender === me.id, gone = !!m.deleted_at, cls = 'ch-m ' + (mine ? 'me' : 'you');
       var who = !mine && grp ? '<div class="ch-wh">' + av(S.names[m.sender] || '?', 22, S.avs[m.sender]) + '<b class="n">' + esc(S.names[m.sender] || '…') + '</b></div>' : '';
       var meta = '<small>' + (m.edited_at && !gone ? '<i>' + L.edited + '</i>' : '') + '<time>' + hm(m.created_at) + '</time>' + (mine && !gone ? tick(m) : '') + '</small>';
-      var more = '';
+      var more = '', rx = gone ? '' : rxHtml(m);
+      if (rx) cls += ' hasrx';
       if (gone) h += '<div class="' + cls + ' del" data-i="' + m.id + '">' + who + '<span class="gn">' + ic('ban', 15) + L.gone + '</span>' + meta + '</div>';
-      else if (m.kind === 'gif' && safeGif(m.gif_url)) h += '<div class="' + cls + ' g" data-i="' + m.id + '">' + who + more + quoteHtml(m) + '<img src="' + esc(m.gif_url) + '" alt="GIF" loading="lazy" draggable="false">' + rxHtml(m) + meta + '</div>';
-      else h += '<div class="' + cls + (m._pending ? ' pd' : '') + '" data-i="' + m.id + '">' + who + more + quoteHtml(m) + '<span class="ch-tx">' + esc(m.body) + '</span>' + rxHtml(m) + meta + '</div>';
+      else if (m.kind === 'gif' && safeGif(m.gif_url)) h += '<div class="' + cls + ' g" data-i="' + m.id + '">' + who + more + quoteHtml(m) + '<img src="' + esc(m.gif_url) + '" alt="GIF" loading="lazy" draggable="false">' + rx + meta + '</div>';
+      else h += '<div class="' + cls + (m._pending ? ' pd' : '') + '" data-i="' + m.id + '">' + who + more + quoteHtml(m) + '<span class="ch-tx">' + esc(m.body) + '</span>' + rx + meta + '</div>';
     });
     box.innerHTML = h;
     if (stick || near) box.scrollTop = box.scrollHeight; else box.scrollTop = st;
@@ -931,7 +959,7 @@
     if (m) m.remove();
   }
 
-  function openMenu(id, anchor) {
+  function openMenu(id, anchor, only) {
     closeMenu();
     var m = S.msgs.find(function (z) { return z.id === id; });
     if (!m || m.deleted_at) return;
@@ -943,15 +971,15 @@
     if (mine) items.push(['del', L.del, 'trash']);
     var cur = (S.rx[id] || {})[me.id];
     var mn = document.createElement('div');
-    mn.className = 'ch-menu';
+    mn.className = 'ch-menu' + (only ? ' eo' : '');
     mn.id = 'chMenu';
     mn.setAttribute('role', 'menu');
     mn.innerHTML = '<div class="ch-qr">' + QUICK.map(function (e) {
       return '<button type="button" data-x="' + e + '" class="' + (cur === e ? 'on' : '') + '" aria-label="' + e + '">' + e + '</button>';
     }).join('') + '<button type="button" data-a="more" aria-label="' + L.react + '">' + ic('plus', 20) + '</button></div>' +
-      items.map(function (i) {
+      (only ? '' : items.map(function (i) {
         return '<button role="menuitem" data-a="' + i[0] + '" class="' + (i[0] === 'del' ? 'dg' : '') + '">' + ic(i[2], 18) + '<span>' + i[1] + '</span></button>';
-      }).join('');
+      }).join(''));
     var main = $('#chMain');
     main.appendChild(mn);
     var a = anchor.getBoundingClientRect(), b = main.getBoundingClientRect(), w = mn.offsetWidth, hh = mn.offsetHeight;
@@ -961,8 +989,9 @@
     y = Math.max(8, y);
     mn.style.left = x + 'px';
     mn.style.top = y + 'px';
-    var first = mn.querySelector('.ch-qr button'); if (first) first.focus();
+    var first = mn.querySelector('.ch-qr button'); if (first) first.focus({ preventScroll: true });
     mn.onclick = function (e) {
+      if (Date.now() - menuAt < 450) return;
       var bt = e.target.closest('button');
       if (!bt) return;
       closeMenu();
