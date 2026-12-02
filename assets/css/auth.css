@@ -65,13 +65,13 @@ html.nx-gate #nexa-opening,body:has(#nxGate) #nexa-opening{display:none!importan
 .nxg-sub{margin:0;text-align:center;color:rgba(255,255,255,.85);font-size:14.5px;line-height:1.7}
 .nxg-hi{margin:0;text-align:center;font-size:19px;font-weight:700;color:#fff;text-shadow:0 0 12px rgba(44,243,234,.5)}
 
-.nxg-crop{position:relative;align-self:center;width:210px;height:210px;margin:6px 0 2px;border-radius:50%;overflow:hidden;border:3px solid #2cf3ea;background:rgba(1,38,48,.85);box-shadow:0 0 24px rgba(44,243,234,.6),inset 0 0 20px rgba(0,0,0,.4);touch-action:none}
+.nxg-crop{position:relative;align-self:center;width:min(210px,34dvh,62vw);height:auto;aspect-ratio:1/1;margin:6px 0 2px;border-radius:50%;overflow:hidden;border:3px solid #2cf3ea;background:rgba(1,38,48,.85);box-shadow:0 0 24px rgba(44,243,234,.6),inset 0 0 20px rgba(0,0,0,.4);touch-action:none}
 .nxg-crop canvas{position:absolute;inset:0;width:100%;height:100%;display:none;cursor:grab}
 .nxg-crop canvas:active{cursor:grabbing}
 .nxg-crop.has-img canvas{display:block}
 .nxg-crop.has-img .nxg-ph{display:none}
 .nxg-ph{position:absolute;inset:0;display:grid;place-items:center;font-size:84px;font-weight:800;color:rgba(255,255,255,.9);font-family:Manrope,Alexandria,sans-serif;text-shadow:0 0 18px rgba(44,243,234,.7)}
-.nxg-zoom{align-self:center;width:210px;accent-color:#2cf3ea;display:none}
+.nxg-zoom{align-self:center;width:min(210px,62vw);accent-color:#2cf3ea;display:none}
 .nxg-zoom.on{display:block}
 .nxg-drag{margin:0;text-align:center;font-size:12.5px;color:rgba(255,255,255,.7);display:none}
 .nxg-drag.on{display:block}
@@ -121,8 +121,7 @@ html.nx-arrive #nexa-opening{animation:nxArriveIn 1.1s cubic-bezier(.2,.8,.2,1) 
   .nxg-fld input{padding-inline:48px 14px;font-size:15px}
   .nxg-ic{inset-inline-start:13px}
   .nxg-pill{font-size:15px;padding:0 18px}
-  .nxg-crop,.nxg-zoom{width:176px;height:176px}
-  .nxg-zoom{height:auto}
+  .nxg-crop{width:min(176px,34dvh)}
 }
 @media(orientation:landscape) and (max-height:520px) and (min-width:620px){
   .nxg-wrap{width:min(900px,100%);flex-direction:row;align-items:center;justify-content:center;gap:clamp(24px,6vw,70px)}
