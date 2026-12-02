@@ -563,10 +563,9 @@
   function renderAccount() {
     var c = document.getElementById('nxAccount'); if (!c) return;
     var p = A.profile, ok = !!(A.session && p);
-    var handle = p && !autoHandle(p.handle) ? ' <small dir="ltr">@' + esc(p.handle) + '</small>' : '';
     c.innerHTML = '<div class="set-hd"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><div><h3>' + ts('accT') + '</h3><p>' + ts(ok ? 'accOn' : 'accOff') + '</p></div></div>' +
       (!A.enabled || A.failed ? '' : ok
-        ? '<div class="fld"><span>' + esc(p.name) + handle + '</span><button class="btn ghost" type="button" id="nxaOut">' + ts('out') + '</button></div>'
+        ? '<div class="fld"><span>' + esc(p.name) + '</span><button class="btn ghost" type="button" id="nxaOut">' + ts('out') + '</button></div>'
         : '<div class="fld"><span>' + ts('accHint') + '</span><button class="btn ghost" type="button" id="nxaIn">' + ts('tLogin') + '</button></div>');
     var o = c.querySelector('#nxaOut'), i = c.querySelector('#nxaIn');
     if (o) o.onclick = function () { A.signOut(); };
