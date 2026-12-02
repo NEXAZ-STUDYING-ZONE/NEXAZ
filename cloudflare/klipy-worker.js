@@ -1,7 +1,7 @@
 const HOST = /(^|\.)klipy\.com$/;
 function pick(it) {
   const f = it.file || it.files || {};
-  const g = (s) => f[s] && (f[s].gif || f[s].webp || f[s].mp4);
+  const g = (s) => f[s] && (f[s].gif || f[s].webp || f[s].png || f[s].mp4);
   const full = g('md') || g('hd') || g('sm'), prev = g('sm') || g('xs') || g('md');
   const url = full && full.url, preview = (prev && prev.url) || url;
   const ok = (u) => { try { return HOST.test(new URL(u).hostname); } catch (e) { return false; } };
@@ -19,7 +19,8 @@ export default {
     const q = (p.get('q') || '').slice(0, 80).trim();
     const page = Math.max(1, parseInt(p.get('page')) || 1);
     const cid = (p.get('cid') || 'nexus').replace(/[^\w-]/g, '').slice(0, 64);
-    const u = new URL('https://api.klipy.com/api/v1/' + encodeURIComponent(env.KLIPY_API_KEY) + '/gifs/' + (q ? 'search' : 'trending'));
+    const type = p.get('type') === 'stickers' ? 'stickers' : 'gifs';
+    const u = new URL('https://api.klipy.com/api/v1/' + encodeURIComponent(env.KLIPY_API_KEY) + '/' + type + '/' + (q ? 'search' : 'trending'));
     if (q) u.searchParams.set('q', q);
     u.searchParams.set('page', page); u.searchParams.set('per_page', '24');
     u.searchParams.set('customer_id', cid); u.searchParams.set('locale', (p.get('locale') || 'ar').slice(0, 5));
