@@ -29,7 +29,7 @@
       haveAcc: 'لديك حساب بالفعل؟', noAcc: 'ليس لديك حساب؟', toLogin: 'تسجيل الدخول', toSignup: 'إنشاء حساب',
       show: 'إظهار كلمة المرور', cancel: 'إلغاء', offline: 'متابعة بدون حساب', lang: 'English',
       eName: 'اكتب اسم مستخدم من حرفين على الأقل', ePass: 'كلمة المرور 6 أحرف على الأقل', eMatch: 'كلمتا المرور غير متطابقتين',
-      eTerms: 'يجب الموافقة على الشروط والأحكام', eMail: 'البريد الإلكتروني غير صحيح', taken: 'اسم المستخدم مأخوذ، جرّب اسماً آخر',
+      eTerms: 'يجب الموافقة على الشروط والأحكام', eMail: 'البريد الإلكتروني غير صحيح', taken: 'اسم المستخدم مأخوذ، جرّب اسماً آخر', emailExists: 'هذا البريد الإلكتروني لديه حساب بالفعل. جرّب تسجيل الدخول.',
       wrong: 'اسم المستخدم أو كلمة المرور غير صحيحة', fail: 'حدث خطأ، حاول مرة أخرى', net: 'تعذّر الاتصال بالخادم، تحقق من الإنترنت',
       eGoogle: 'تعذّر الدخول عبر Google حالياً', eImg: 'تعذّر قراءة هذه الصورة، اختر صورة أخرى',
       hi: 'أهلاً {n} 👋', photoSub: 'أضف صورة لتظهر في الدردشة وفي كل أجزاء الموقع، أو تخطَّ الآن وأضفها لاحقاً من الإعدادات.',
@@ -44,7 +44,7 @@
       haveAcc: 'Already have an account?', noAcc: "Don't have an account?", toLogin: 'Log in', toSignup: 'Sign up',
       show: 'Show password', cancel: 'Cancel', offline: 'Continue without an account', lang: 'العربية',
       eName: 'Enter a username of at least 2 characters', ePass: 'Password must be at least 6 characters', eMatch: 'Passwords do not match',
-      eTerms: 'You must accept the Terms & Conditions', eMail: 'Invalid email address', taken: 'Username is taken, try another one',
+      eTerms: 'You must accept the Terms & Conditions', eMail: 'Invalid email address', taken: 'Username is taken, try another one', emailExists: 'An account already exists with this email. Try logging in.',
       wrong: 'Wrong username or password', fail: 'Something went wrong, try again', net: 'Cannot reach the server, check your connection',
       eGoogle: 'Google sign-in is unavailable right now', eImg: 'This image cannot be read, choose another one',
       hi: 'Hi {n} 👋', photoSub: 'Add a photo to show in chat and across the site, or skip now and add it later from Settings.',
@@ -255,6 +255,7 @@
     if (/invalid.*(otp|token)|otp.*invalid|token.*invalid|invalid_token/i.test(m)) return T.otpWrong;
     if (/email not confirmed|email_not_confirmed/i.test(m)) return T.confirmRequired;
     if (/failed to fetch|network|load failed/i.test(m)) return T.net;
+    if (/email_registered/.test(m)) return T.emailExists;
     if (/username_taken|name_taken|already registered|already been registered|duplicate|23505/i.test(m) || (e && e.code === '23505')) return T.taken;
     if (mode === 'login' || /invalid login/i.test(m)) return T.wrong;
     return /[\u0600-\u06FF]/.test(m) ? m : T.fail;
@@ -443,6 +444,7 @@
           if (nameCheck.data === true) throw new Error('username_taken');
           var r = await A.sb.auth.signUp({ email: em, password: pass, options: { emailRedirectTo: location.origin + location.pathname, data: { display_name: name, handle: k.handle } } });
           if (r.error) throw r.error;
+          if (r.data && r.data.user && Array.isArray(r.data.user.identities) && r.data.user.identities.length === 0) throw new Error('email_registered');
           if (!r.data.session) {
             pending = true;
             st.otpEmail = em;
