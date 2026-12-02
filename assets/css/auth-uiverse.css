@@ -1,0 +1,146 @@
+/* NEXUS — Login restyle (Uiverse-inspired)
+   ضعه بعد auth.css مباشرة. لا يغيّر أي وظيفة، فقط الشكل.
+   لو حبيت ترجع للتصميم القديم: احذف سطر الـ link الخاص بهذا الملف. */
+
+@property --nxg-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+.nxg {
+  --c1: #2cf3ea;
+  --c2: #7ff6f0;
+  --c3: #12b7bd;
+  --ink: #021e26;
+  --glass: rgba(3, 38, 47, .62);
+}
+
+/* ===== البطاقة: زجاجية + حدود متحركة (animated border) ===== */
+.nxg .nxg-card {
+  border: 0;
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(44, 243, 234, .16), transparent 60%),
+    linear-gradient(180deg, rgba(4, 58, 68, .78), rgba(2, 30, 40, .86));
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, .45),
+    0 0 60px rgba(44, 243, 234, .22),
+    inset 0 1px 0 rgba(255, 255, 255, .14);
+  isolation: isolate;
+}
+.nxg .nxg-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--nxg-a),
+    rgba(44, 243, 234, .15), #2cf3ea 18%, rgba(44, 243, 234, .15) 36%,
+    rgba(127, 246, 240, .15) 60%, #7ff6f0 78%, rgba(44, 243, 234, .15));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: nxgSpinBorder 6s linear infinite;
+  pointer-events: none;
+}
+@keyframes nxgSpinBorder { to { --nxg-a: 360deg; } }
+
+/* ===== الشارة العلوية ===== */
+.nxg .nxg-pill {
+  background: linear-gradient(180deg, #4ff6ee, #14c3c8);
+  box-shadow: 0 8px 22px rgba(44, 243, 234, .45), 0 0 0 4px rgba(3, 26, 33, .85), inset 0 1px 0 rgba(255, 255, 255, .6);
+  letter-spacing: .01em;
+}
+
+/* ===== الحقول: توهج عند التركيز + أيقونة تتفاعل ===== */
+.nxg .nxg-fld input {
+  background: rgba(1, 28, 36, .55);
+  border: 1.5px solid rgba(44, 243, 234, .28);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, .35);
+  transition: border-color .25s, box-shadow .25s, background .25s, transform .25s;
+}
+.nxg .nxg-fld:hover input { border-color: rgba(44, 243, 234, .55); }
+.nxg .nxg-fld input:focus {
+  background: rgba(2, 44, 54, .75);
+  border-color: var(--c2);
+  box-shadow: 0 0 0 4px rgba(44, 243, 234, .18), 0 0 22px rgba(44, 243, 234, .35), inset 0 2px 10px rgba(0, 0, 0, .3);
+  transform: translateY(-1px);
+}
+.nxg .nxg-fld input::placeholder { color: rgba(255, 255, 255, .6); transition: color .2s; }
+.nxg .nxg-fld input:focus::placeholder { color: rgba(255, 255, 255, .35); }
+.nxg .nxg-ic { color: rgba(255, 255, 255, .75); transition: color .25s, transform .25s, filter .25s; }
+.nxg .nxg-fld:focus-within .nxg-ic {
+  color: var(--c1);
+  transform: translateY(-50%) scale(1.12);
+  filter: drop-shadow(0 0 6px rgba(44, 243, 234, .8));
+}
+
+/* ===== الزر الرئيسي: لمعة تمر فوقه ===== */
+.nxg .nxg-btn:not(.nxg-ghost) {
+  overflow: hidden;
+  background: linear-gradient(100deg, #17d5d0 0%, #6ff3ec 50%, #b6fbf7 100%);
+  box-shadow: 0 10px 26px rgba(44, 243, 234, .35), 0 0 0 1px rgba(255, 255, 255, .25) inset;
+  letter-spacing: .01em;
+}
+.nxg .nxg-btn:not(.nxg-ghost)::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  inset-inline-start: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .65), transparent);
+  transform: skewX(-20deg);
+  transition: inset-inline-start .7s ease;
+}
+.nxg .nxg-btn:not(.nxg-ghost):hover:not(:disabled)::before { inset-inline-start: 120%; }
+.nxg .nxg-btn:not(.nxg-ghost):hover:not(:disabled) {
+  box-shadow: 0 14px 34px rgba(44, 243, 234, .55), 0 0 0 1px rgba(255, 255, 255, .35) inset;
+}
+.nxg .nxg-btn:active:not(:disabled) { transform: translateY(1px) scale(.99); }
+
+/* ===== زر Google: زجاجي ===== */
+.nxg .nxg-ghost {
+  background: rgba(255, 255, 255, .06);
+  border: 1.5px solid rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: none;
+  transition: background .25s, border-color .25s, transform .15s, box-shadow .25s;
+}
+.nxg .nxg-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, .12);
+  border-color: rgba(44, 243, 234, .6);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .25), 0 0 18px rgba(44, 243, 234, .25);
+  transform: translateY(-1px);
+}
+
+/* ===== الفاصل "أو" ===== */
+.nxg .nxg-or { color: rgba(255, 255, 255, .7); font-weight: 600; font-size: 14px; }
+.nxg .nxg-or::before, .nxg .nxg-or::after { background: linear-gradient(90deg, transparent, rgba(44, 243, 234, .5)); }
+
+/* ===== مربع الموافقة على الشروط ===== */
+.nxg .nxg-terms input { transition: background .2s, box-shadow .2s, transform .2s; }
+.nxg .nxg-terms input:hover { box-shadow: 0 0 10px rgba(44, 243, 234, .5); }
+.nxg .nxg-terms input:checked { box-shadow: 0 0 14px rgba(44, 243, 234, .7); transform: scale(1.06); }
+
+/* ===== الروابط والأخطاء ===== */
+.nxg .nxg-sw button, .nxg .nxg-link { transition: color .2s, text-shadow .2s; }
+.nxg .nxg-sw button:hover, .nxg .nxg-link:hover { color: #9ffcf6; text-shadow: 0 0 10px rgba(44, 243, 234, .6); text-decoration: none; }
+.nxg .nxg-err:not(:empty) {
+  background: rgba(255, 90, 120, .12);
+  border: 1px solid rgba(255, 140, 160, .35);
+  border-radius: 14px;
+  padding: 8px 12px;
+  animation: nxgShake .4s ease;
+}
+@keyframes nxgShake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+
+/* ===== الشعار: توهج أنعم ===== */
+.nxg .nxg-name { -webkit-text-stroke: 1px rgba(37, 238, 229, .9); text-shadow: 0 0 14px rgba(37, 238, 229, .7), 0 0 36px rgba(37, 238, 229, .35), 0 3px 0 #0a8f93; }
+
+/* ===== تقليل الحركة ===== */
+@media (prefers-reduced-motion: reduce) {
+  .nxg .nxg-card::before { animation: none; }
+  .nxg .nxg-err:not(:empty) { animation: none; }
+  .nxg .nxg-btn::before { display: none; }
+  .nxg .nxg-fld input, .nxg .nxg-ic { transition: none; }
+}
