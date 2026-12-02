@@ -23,7 +23,7 @@
     ar: {
       f0: 'مساحة دراسة هادئة وبسيطة', f1: 'مكتبة كتبك', f2: 'مؤقت التركيز', f3: 'السبورة الذكية',
       pLogin: 'تسجيل الدخول', pSignup: 'إنشاء حساب جديد', pPhoto: 'صورتك الشخصية',
-      user: 'اسم المستخدم', loginId: 'اسم المستخدم / البريد الإلكتروني', mail: 'البريد الإلكتروني', checkEmail: 'تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيده.', pass: 'كلمة المرور', pass2: 'تأكيد كلمة المرور',
+      user: 'اسم المستخدم', loginId: 'اسم المستخدم / البريد الإلكتروني', mail: 'البريد الإلكتروني', checkEmail: 'تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيده.', confirmRequired: 'أكد بريدك الإلكتروني أولاً ثم حاول تسجيل الدخول.', pass: 'كلمة المرور', pass2: 'تأكيد كلمة المرور',
       terms: 'أوافق على الشروط والأحكام', go: 'تسجيل الدخول', create: 'إنشاء الحساب', or: 'أو',
       google: 'التسجيل باستخدام Google', googleIn: 'الدخول باستخدام Google',
       haveAcc: 'لديك حساب بالفعل؟', noAcc: 'ليس لديك حساب؟', toLogin: 'تسجيل الدخول', toSignup: 'إنشاء حساب',
@@ -38,7 +38,7 @@
     en: {
       f0: 'A calm, simple space to study', f1: 'Your library', f2: 'Focus timer', f3: 'Smart board',
       pLogin: 'Log in', pSignup: 'Create new account', pPhoto: 'Your profile photo',
-      user: 'Username', loginId: 'Username / Email', mail: 'Email', checkEmail: 'Account created. Check your email to confirm it.', pass: 'Password', pass2: 'Confirm password',
+      user: 'Username', loginId: 'Username / Email', mail: 'Email', checkEmail: 'Account created. Check your email to confirm it.', confirmRequired: 'Confirm your email before signing in.', pass: 'Password', pass2: 'Confirm password',
       terms: 'I agree to the Terms & Conditions', go: 'Log in', create: 'Create account', or: 'or',
       google: 'Sign up with Google', googleIn: 'Continue with Google',
       haveAcc: 'Already have an account?', noAcc: "Don't have an account?", toLogin: 'Log in', toSignup: 'Sign up',
@@ -239,12 +239,13 @@
     return '<div class="nxg-brand"><img src="assets/img/emblem.webp?v=4" alt=""><div class="nxg-name">NEXUS</div><div class="nxg-tag"><i></i><span>Your Study Zone</span><i></i></div><p class="nxg-lead">' + T.f0 + '</p><ul class="nxg-feat"><li>' + T.f1 + '</li><li>' + T.f2 + '</li><li>' + T.f3 + '</li></ul></div>';
   }
   function fld(name, type, ph, icon, ac, ltr, eye) {
-    return '<label class="nxg-fld' + (eye ? ' has-eye' : '') + '"><span class="nxg-ic">' + icon + '</span><input name="' + name + '" type="' + type + '" placeholder=" " aria-label="' + ph + '" autocomplete="' + ac + '"' + (ltr ? ' class="ltr" autocapitalize="none" spellcheck="false"' : '') + ' maxlength="' + (type === 'password' ? 72 : 60) + '"><span class="nxg-lb">' + ph + '</span><i class="nxg-ul"></i>' + (eye ? '<button type="button" class="nxg-eye" data-eye="1" aria-label="' + T.show + '">' + IC.eye + '</button>' : '') + '</label>';
+    return '<label class="nxg-fld' + (eye ? ' has-eye' : '') + '"><span class="nxg-ic">' + icon + '</span><input name="' + name + '" type="' + type + '" placeholder=" " aria-label="' + ph + '" autocomplete="' + ac + '"' + (ltr ? ' class="ltr" autocapitalize="none" spellcheck="false"' : '') + ' maxlength="' + (type === 'password' ? 72 : (name === 'n' ? 254 : 60)) + '"><span class="nxg-lb">' + ph + '</span><i class="nxg-ul"></i>' + (eye ? '<button type="button" class="nxg-eye" data-eye="1" aria-label="' + T.show + '">' + IC.eye + '</button>' : '') + '</label>';
   }
   var coarse = function () { return window.matchMedia && matchMedia('(pointer:coarse)').matches; };
 
   function errText(e, mode) {
     var m = String((e && e.message) || '');
+    if (/email not confirmed|email_not_confirmed/i.test(m)) return T.confirmRequired;
     if (/failed to fetch|network|load failed/i.test(m)) return T.net;
     if (/already registered|already been registered|duplicate|23505/i.test(m) || (e && e.code === '23505')) return T.taken;
     if (mode === 'login' || /invalid login/i.test(m)) return T.wrong;
