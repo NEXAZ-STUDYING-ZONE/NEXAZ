@@ -322,9 +322,9 @@
       if (s) {
         if (pass !== f.c.value) return bad(T.eMatch);
         em = String(f.e.value || '').trim().toLowerCase();
-        if (!em || !/^\\S+@\\S+\\.\\S+$/.test(em)) return bad(T.eMail);
+        if (!em || em.indexOf('@') < 1 || em.lastIndexOf('.') < em.indexOf('@') + 2 || em.indexOf(' ') > -1) return bad(T.eMail);
         if (!f.t.checked) return bad(T.eTerms);
-      } else if (loginId.indexOf('@') > -1 && !/^\\S+@\\S+\\.\\S+$/.test(loginId)) {
+      } else if (loginId.indexOf('@') > -1 && (loginId.indexOf('@') < 1 || loginId.lastIndexOf('.') < loginId.indexOf('@') + 2 || loginId.indexOf(' ') > -1)) {
         return bad(T.eMail);
       }
       if (!A.sb && sbWait) { btn.classList.add('is-load'); try { await sbWait; } catch (x) {} btn.classList.remove('is-load'); }
