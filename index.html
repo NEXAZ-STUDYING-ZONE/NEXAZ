@@ -17,10 +17,7 @@
                     setTimeout(function () { d.classList.remove('nx-arrive'); }, 1600);
                 }
                 var need = !has || !localStorage.getItem('nx.auth.applied') || /[?&]code=/.test(location.search);
-                if (need && !sessionStorage.getItem('nx.gate.bypass')) {
-                    d.classList.add('nx-gate');
-                    setTimeout(function () { d.classList.remove('nx-gate'); }, 30000);
-                }
+                if (need) d.classList.add('nx-gate');
             } catch (e) {}
         })();
     </script>
@@ -48,7 +45,6 @@
     <link rel="stylesheet" href="assets/css/timer-mini.css?v=17">
     <link rel="stylesheet" href="assets/css/chat.css?v=4">
     <link rel="stylesheet" href="assets/css/auth.css?v=4">
-    <link rel="stylesheet" href="assets/css/auth-uiverse.css?v=2">
     <script>
         (function () {
             var LIGHT = '#f3f9f9', DARK = '#101b19';
