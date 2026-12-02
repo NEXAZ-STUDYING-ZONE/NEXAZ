@@ -34,7 +34,6 @@ as $$
 declare
   v_name text;
   v_handle text;
-  v_suffix text;
 begin
   if coalesce(new.raw_app_meta_data->>'provider', '') <> 'email' then
     return new;
@@ -48,8 +47,7 @@ begin
     v_handle := 'u' || substr(replace(new.id::text, '-', ''), 1, 19);
   end if;
   if exists (select 1 from public.profiles where handle = v_handle) then
-    v_suffix := substr(replace(new.id::text, '-', ''), 1, 4);
-    v_handle := left(v_handle, 15) || '_' || v_suffix;
+    raise exception 'username_taken' using errcode = '23505';
   end if;
   insert into public.profiles(id, name, handle)
   values(new.id, v_name, v_handle)
@@ -57,6 +55,8 @@ begin
   return new;
 end
 $$;
+
+revoke all on function public.nexus_create_email_profile() from public, anon, authenticated;
 
 drop trigger if exists nexus_auth_user_profile on auth.users;
 create trigger nexus_auth_user_profile
