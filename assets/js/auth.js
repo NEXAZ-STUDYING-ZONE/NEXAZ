@@ -23,7 +23,7 @@
     ar: {
       f0: 'مساحة دراسة هادئة وبسيطة', f1: 'مكتبة كتبك', f2: 'مؤقت التركيز', f3: 'السبورة الذكية',
       pLogin: 'تسجيل الدخول', pSignup: 'إنشاء حساب جديد', pPhoto: 'صورتك الشخصية',
-      user: 'اسم المستخدم', loginId: 'اسم المستخدم / البريد الإلكتروني', mail: 'البريد الإلكتروني', checkEmail: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني.', otpTitle: 'تحقق من بريدك الإلكتروني', otpHint: 'أدخل رمز التحقق المكوّن من 8 أرقام الذي أرسلناه إلى بريدك.', otpCode: 'رمز التحقق', otpVerify: 'تأكيد الرمز', otpResend: 'إعادة إرسال الرمز', otpSent: 'تم إرسال رمز جديد إلى بريدك الإلكتروني.', otpBad: 'أدخل رمزًا صحيحًا مكوّنًا من 8 أرقام.', otpWrong: 'الرمز غير صحيح. تحقق منه وحاول مرة أخرى.', otpExpired: 'انتهت صلاحية الرمز. أعد إرسال رمز جديد.', otpChangeEmail: 'تغيير البريد الإلكتروني', confirmRequired: 'أكد بريدك الإلكتروني أولاً ثم حاول تسجيل الدخول.', pass: 'كلمة المرور', pass2: 'تأكيد كلمة المرور',
+      user: 'اسم المستخدم', loginId: 'اسم المستخدم / البريد الإلكتروني', mail: 'البريد الإلكتروني', checkEmail: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني.', otpTitle: 'تحقق من بريدك الإلكتروني', otpHint: 'أدخل رمز التحقق المكوّن من 8 أرقام الذي أرسلناه إلى بريدك.', otpCode: 'رمز التحقق', otpVerify: 'تأكيد الرمز', otpResend: 'إعادة إرسال الرمز', otpSent: 'تم إرسال رمز جديد إلى بريدك الإلكتروني.', otpBad: 'أدخل رمزًا صحيحًا مكوّنًا من 8 أرقام.', otpWrong: 'الرمز غير صحيح. تحقق منه وحاول مرة أخرى.', otpExpired: 'انتهت صلاحية الرمز. أعد إرسال رمز جديد.', otpChangeEmail: 'تغيير البريد الإلكتروني', emailUnchanged: 'لم تغيّر البريد الإلكتروني. عدّل العنوان أولاً أو ارجع إلى إدخال رمز التحقق.', confirmRequired: 'أكد بريدك الإلكتروني أولاً ثم حاول تسجيل الدخول.', pass: 'كلمة المرور', pass2: 'تأكيد كلمة المرور',
       terms: 'أوافق على الشروط والأحكام', go: 'تسجيل الدخول', create: 'إنشاء الحساب', or: 'أو',
       google: 'التسجيل باستخدام Google', googleIn: 'الدخول باستخدام Google',
       haveAcc: 'لديك حساب بالفعل؟', noAcc: 'ليس لديك حساب؟', toLogin: 'تسجيل الدخول', toSignup: 'إنشاء حساب',
@@ -38,7 +38,7 @@
     en: {
       f0: 'A calm, simple space to study', f1: 'Your library', f2: 'Focus timer', f3: 'Smart board',
       pLogin: 'Log in', pSignup: 'Create new account', pPhoto: 'Your profile photo',
-      user: 'Username', loginId: 'Username / Email', mail: 'Email', checkEmail: 'A verification code has been sent to your email.', otpTitle: 'Verify your email', otpHint: 'Enter the 8-digit verification code we sent to your email.', otpCode: 'Verification code', otpVerify: 'Verify code', otpResend: 'Resend code', otpSent: 'A new code has been sent to your email.', otpBad: 'Enter a valid 8-digit code.', otpWrong: 'The code is incorrect. Check it and try again.', otpExpired: 'This code has expired. Request a new one.', otpChangeEmail: 'Change email address', confirmRequired: 'Confirm your email before signing in.', pass: 'Password', pass2: 'Confirm password',
+      user: 'Username', loginId: 'Username / Email', mail: 'Email', checkEmail: 'A verification code has been sent to your email.', otpTitle: 'Verify your email', otpHint: 'Enter the 8-digit verification code we sent to your email.', otpCode: 'Verification code', otpVerify: 'Verify code', otpResend: 'Resend code', otpSent: 'A new code has been sent to your email.', otpBad: 'Enter a valid 8-digit code.', otpWrong: 'The code is incorrect. Check it and try again.', otpExpired: 'This code has expired. Request a new one.', otpChangeEmail: 'Change email address', emailUnchanged: 'The email address has not changed. Edit it first or return to the verification code.', confirmRequired: 'Confirm your email before signing in.', pass: 'Password', pass2: 'Confirm password',
       terms: 'I agree to the Terms & Conditions', go: 'Log in', create: 'Create account', or: 'or',
       google: 'Sign up with Google', googleIn: 'Continue with Google',
       haveAcc: 'Already have an account?', noAcc: "Don't have an account?", toLogin: 'Log in', toSignup: 'Sign up',
@@ -263,7 +263,7 @@
 
   function openGate(o) {
     o = o || {};
-    var st = { signup: o.mode === 'signup', closable: !!o.closable, otp: false, otpEmail: '', resendUntil: 0, resendTimer: null, formData: {} };
+    var st = { signup: o.mode === 'signup', closable: !!o.closable, otp: false, otpEmail: '', resendUntil: 0, resendTimer: null, changedFromOtpEmail: '', formData: {} };
     var el = gateEl();
     el.onkeydown = function (e) { if (e.key === 'Escape' && st.closable) closeGate(); };
 
@@ -305,7 +305,7 @@
         el.querySelector('#nxgOtpF').onsubmit = verifyCode;
         el.querySelector('#nxgOtpResend').onclick = resendCode;
         startResendCooldown();
-        el.querySelector('#nxgOtpChange').onclick = function () { if (st.resendTimer) clearInterval(st.resendTimer); st.resendTimer = null; st.resendUntil = 0; st.otp = false; st.signup = true; draw(); restoreForm(); var em = el.querySelector('input[name="e"]'); if (em) { em.value = st.otpEmail; em.dispatchEvent(new Event('input', { bubbles: true })); } };
+        el.querySelector('#nxgOtpChange').onclick = function () { if (st.resendTimer) clearInterval(st.resendTimer); st.resendTimer = null; st.resendUntil = 0; st.changedFromOtpEmail = st.otpEmail; st.otp = false; st.signup = true; draw(); restoreForm(); var em = el.querySelector('input[name="e"]'); if (em) { em.value = st.otpEmail; em.dispatchEvent(new Event('input', { bubbles: true })); } };
         var otpInput = el.querySelector('input[name="token"]');
         otpInput.addEventListener('input', function () { otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 8); });
         fitGate(); setTimeout(fitGate, 80);
@@ -429,6 +429,7 @@
         if (pass !== f.c.value) return bad(T.eMatch);
         em = String(f.e.value || '').trim().toLowerCase();
         if (!em || em.indexOf('@') < 1 || em.lastIndexOf('.') < em.indexOf('@') + 2 || em.indexOf(' ') > -1) return bad(T.eMail);
+        if (st.changedFromOtpEmail && em === st.changedFromOtpEmail.toLowerCase()) return bad(T.emailUnchanged);
         if (!f.t.checked) return bad(T.eTerms);
       } else if (loginId.indexOf('@') > -1 && (loginId.indexOf('@') < 1 || loginId.lastIndexOf('.') < loginId.indexOf('@') + 2 || loginId.indexOf(' ') > -1)) {
         return bad(T.eMail);
