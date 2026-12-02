@@ -40,7 +40,7 @@
     <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/manrope-800-latin-40a9e3a1.woff2">
     <link rel="stylesheet" href="assets/css/typefaces.css?v=17" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="assets/css/typefaces.css?v=17"></noscript>
-    <link rel="stylesheet" href="assets/css/nexus.css?v=27">
+    <link rel="stylesheet" href="assets/css/nexus.css?v=28">
     <link rel="stylesheet" href="assets/css/nexus-wordmark.css?v=2">
     <link rel="stylesheet" href="assets/css/timer-mini.css?v=17">
     <link rel="stylesheet" href="assets/css/chat.css?v=4">
@@ -423,6 +423,30 @@
         <div id="nr-gn"></div>
     </div>
 
+    <button id="nxLanguageToggle" class="nx-lang-toggle" type="button" aria-label="Switch to Arabic" title="Switch to Arabic"><span class="nx-lang-globe" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path></svg></span><span id="nxLanguageLabel">العربية</span><span class="nx-lang-arrows" aria-hidden="true">↔</span></button>
+    <script>
+      (function () {
+        var button = document.getElementById("nxLanguageToggle");
+        var label = document.getElementById("nxLanguageLabel");
+        if (!button || !label) return;
+        function sync() {
+          var ar = document.documentElement.lang === "ar";
+          label.textContent = ar ? "English" : "العربية";
+          button.setAttribute("aria-label", ar ? "Switch to English" : "التبديل إلى العربية");
+          button.title = ar ? "Switch to English" : "التبديل إلى العربية";
+        }
+        button.addEventListener("click", function () {
+          var select = document.getElementById("langSel");
+          if (!select) return;
+          select.value = document.documentElement.lang === "ar" ? "en" : "ar";
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+          sync();
+        });
+        window.addEventListener("nexa:lang", sync);
+        new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+        sync();
+      })();
+    </script>
     <script src="assets/js/push-settings.js"></script>
     <script src="assets/js/color-picker.js?v=2"></script>
     <script defer src="assets/js/board-host.js"></script>
@@ -430,7 +454,7 @@
     <script defer src="nexus-offline.js?v=1"></script>
     <script defer src="assets/js/section-loader.js?v=19"></script>
     <script src="assets/js/chat-config.js"></script>
-    <script defer src="assets/js/auth.js?v=13"></script>
+    <script defer src="assets/js/auth.js?v=14"></script>
     <script defer src="assets/js/chat.js?v=4"></script>
 </body>
 </html>
