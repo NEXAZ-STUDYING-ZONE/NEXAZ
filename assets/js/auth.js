@@ -256,7 +256,7 @@
 
   function openGate(o) {
     o = o || {};
-    var st = { signup: o.mode === 'signup', closable: !!o.closable, otp: false, otpEmail: '' };
+    var st = { signup: o.mode === 'signup', closable: !!o.closable, otp: false, otpEmail: '', resendUntil: 0, resendTimer: null };
     var el = gateEl();
     el.onkeydown = function (e) { if (e.key === 'Escape' && st.closable) closeGate(); };
 
@@ -269,7 +269,8 @@
         el.innerHTML = '<div class="nxg-wrap is-signup">' + brand() + '<form class="nxg-card" id="nxgOtpF" novalidate><div class="nxg-pill"><span>' + T.otpTitle + '</span></div><p class="nxg-sub">' + T.otpHint + '</p><p class="nxg-sub" dir="ltr">' + esc(st.otpEmail) + '</p><p class="nxg-err is-info">' + T.checkEmail + '</p><label class="nxg-fld"><span class="nxg-ic">' + IC.mail + '</span><input name="token" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" minlength="8" pattern="[0-9]{8}" placeholder=" " aria-label="' + T.otpCode + '" required><span class="nxg-lb">' + T.otpCode + '</span><i class="nxg-ul"></i></label><p class="nxg-err" id="nxgE" role="alert"></p><button class="nxg-btn" id="nxgOtpGo" type="submit"><span class="nxg-bt">' + T.otpVerify + '</span></button><button class="nxg-link" id="nxgOtpResend" type="button">' + T.otpResend + '</button><button class="nxg-link" id="nxgOtpChange" type="button">' + T.otpChangeEmail + '</button></form></div>';
         el.querySelector('#nxgOtpF').onsubmit = verifyCode;
         el.querySelector('#nxgOtpResend').onclick = resendCode;
-        el.querySelector('#nxgOtpChange').onclick = function () { st.otp = false; st.signup = true; draw(); var em = el.querySelector('input[name="e"]'); if (em) { em.value = st.otpEmail; em.dispatchEvent(new Event('input', { bubbles: true })); } };
+        startResendCooldown();
+        el.querySelector('#nxgOtpChange').onclick = function () { if (st.resendTimer) clearInterval(st.resendTimer); st.resendTimer = null; st.resendUntil = 0; st.otp = false; st.signup = true; draw(); var em = el.querySelector('input[name="e"]'); if (em) { em.value = st.otpEmail; em.dispatchEvent(new Event('input', { bubbles: true })); } };
         var otpInput = el.querySelector('input[name="token"]');
         otpInput.addEventListener('input', function () { otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 8); });
         fitGate(); setTimeout(fitGate, 80);
@@ -324,6 +325,23 @@
       }
     }
 
+    function startResendCooldown() {
+      if (st.resendTimer) clearInterval(st.resendTimer);
+      st.resendUntil = Date.now() + 90000;
+      var b = el.querySelector('#nxgOtpResend'), t = el.querySelector('#nxgOtpTimer');
+      function tick() {
+        var left = Math.max(0, st.resendUntil - Date.now());
+        if (b) b.disabled = left > 0;
+        if (t) {
+          var seconds = Math.ceil(left / 1000);
+          t.textContent = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+        }
+        if (!left && st.resendTimer) { clearInterval(st.resendTimer); st.resendTimer = null; }
+      }
+      tick();
+      st.resendTimer = setInterval(tick, 250);
+    }
+
     async function verifyCode(ev) {
       ev.preventDefault();
       var form = ev.target, input = form.querySelector('input[name="token"]');
@@ -349,13 +367,17 @@
 
     async function resendCode() {
       var b = el.querySelector('#nxgOtpResend'), err = el.querySelector('#nxgE');
+      if (b && b.disabled) return;
       b.disabled = true; err.textContent = ''; err.classList.remove('is-info');
       try {
         var r = await A.sb.auth.resend({ type: 'signup', email: st.otpEmail });
         if (r.error) throw r.error;
         err.textContent = T.otpSent; err.classList.add('is-info');
-      } catch (e) { err.classList.remove('is-info'); err.textContent = errText(e, 'signup'); }
-      finally { b.disabled = false; }
+        startResendCooldown();
+      } catch (e) {
+        err.classList.remove('is-info'); err.textContent = errText(e, 'signup');
+        b.disabled = false;
+      }
     }
 
     async function submit(ev) {
