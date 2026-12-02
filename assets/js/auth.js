@@ -23,7 +23,7 @@
     ar: {
       f0: 'مساحة دراسة هادئة وبسيطة', f1: 'مكتبة كتبك', f2: 'مؤقت التركيز', f3: 'السبورة الذكية',
       pLogin: 'تسجيل الدخول', pSignup: 'إنشاء حساب جديد', pPhoto: 'صورتك الشخصية',
-      user: 'اسم المستخدم', loginId: 'اسم المستخدم / البريد الإلكتروني', mail: 'البريد الإلكتروني', checkEmail: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني.', otpTitle: 'تحقق من بريدك الإلكتروني', otpHint: 'أدخل رمز التحقق المكوّن من 6 أرقام الذي أرسلناه إلى بريدك.', otpCode: 'رمز التحقق', otpVerify: 'تأكيد الرمز', otpResend: 'إعادة إرسال الرمز', otpSent: 'تم إرسال رمز جديد.', otpBad: 'أدخل رمزًا صحيحًا مكوّنًا من 6 أرقام.', confirmRequired: 'أكد بريدك الإلكتروني أولاً ثم حاول تسجيل الدخول.', pass: 'كلمة المرور', pass2: 'تأكيد كلمة المرور',
+      user: 'اسم المستخدم', loginId: 'اسم المستخدم / البريد الإلكتروني', mail: 'البريد الإلكتروني', checkEmail: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني.', otpTitle: 'تحقق من بريدك الإلكتروني', otpHint: 'أدخل رمز التحقق المكوّن من 8 أرقام الذي أرسلناه إلى بريدك.', otpCode: 'رمز التحقق', otpVerify: 'تأكيد الرمز', otpResend: 'إعادة إرسال الرمز', otpSent: 'تم إرسال رمز جديد إلى بريدك الإلكتروني.', otpBad: 'أدخل رمزًا صحيحًا مكوّنًا من 8 أرقام.', otpWrong: 'الرمز غير صحيح. تحقق منه وحاول مرة أخرى.', otpExpired: 'انتهت صلاحية الرمز. أعد إرسال رمز جديد.', otpChangeEmail: 'تغيير البريد الإلكتروني', confirmRequired: 'أكد بريدك الإلكتروني أولاً ثم حاول تسجيل الدخول.', pass: 'كلمة المرور', pass2: 'تأكيد كلمة المرور',
       terms: 'أوافق على الشروط والأحكام', go: 'تسجيل الدخول', create: 'إنشاء الحساب', or: 'أو',
       google: 'التسجيل باستخدام Google', googleIn: 'الدخول باستخدام Google',
       haveAcc: 'لديك حساب بالفعل؟', noAcc: 'ليس لديك حساب؟', toLogin: 'تسجيل الدخول', toSignup: 'إنشاء حساب',
@@ -38,7 +38,7 @@
     en: {
       f0: 'A calm, simple space to study', f1: 'Your library', f2: 'Focus timer', f3: 'Smart board',
       pLogin: 'Log in', pSignup: 'Create new account', pPhoto: 'Your profile photo',
-      user: 'Username', loginId: 'Username / Email', mail: 'Email', checkEmail: 'A verification code has been sent to your email.', otpTitle: 'Verify your email', otpHint: 'Enter the 6-digit verification code we sent to your email.', otpCode: 'Verification code', otpVerify: 'Verify code', otpResend: 'Resend code', otpSent: 'A new code has been sent.', otpBad: 'Enter a valid 6-digit code.', confirmRequired: 'Confirm your email before signing in.', pass: 'Password', pass2: 'Confirm password',
+      user: 'Username', loginId: 'Username / Email', mail: 'Email', checkEmail: 'A verification code has been sent to your email.', otpTitle: 'Verify your email', otpHint: 'Enter the 8-digit verification code we sent to your email.', otpCode: 'Verification code', otpVerify: 'Verify code', otpResend: 'Resend code', otpSent: 'A new code has been sent to your email.', otpBad: 'Enter a valid 8-digit code.', otpWrong: 'The code is incorrect. Check it and try again.', otpExpired: 'This code has expired. Request a new one.', otpChangeEmail: 'Change email address', confirmRequired: 'Confirm your email before signing in.', pass: 'Password', pass2: 'Confirm password',
       terms: 'I agree to the Terms & Conditions', go: 'Log in', create: 'Create account', or: 'or',
       google: 'Sign up with Google', googleIn: 'Continue with Google',
       haveAcc: 'Already have an account?', noAcc: "Don't have an account?", toLogin: 'Log in', toSignup: 'Sign up',
@@ -244,7 +244,9 @@
   var coarse = function () { return window.matchMedia && matchMedia('(pointer:coarse)').matches; };
 
   function errText(e, mode) {
-    var m = String((e && e.message) || '');
+    var m = String((e && (e.message || e.code)) || '');
+    if (/otp_expired|token has expired|expired.*token/i.test(m)) return T.otpExpired;
+    if (/invalid.*(otp|token)|otp.*invalid|token.*invalid|invalid_token/i.test(m)) return T.otpWrong;
     if (/email not confirmed|email_not_confirmed/i.test(m)) return T.confirmRequired;
     if (/failed to fetch|network|load failed/i.test(m)) return T.net;
     if (/already registered|already been registered|duplicate|23505/i.test(m) || (e && e.code === '23505')) return T.taken;
@@ -264,9 +266,12 @@
 
     function draw() {
       if (st.otp) {
-        el.innerHTML = '<div class="nxg-wrap is-signup">' + brand() + '<form class="nxg-card" id="nxgOtpF" novalidate><div class="nxg-pill"><span>' + T.otpTitle + '</span></div><p class="nxg-sub">' + T.otpHint + '</p><p class="nxg-sub" dir="ltr">' + esc(st.otpEmail) + '</p><label class="nxg-fld"><span class="nxg-ic">' + IC.mail + '</span><input name="token" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" minlength="6" pattern="[0-9]{6}" placeholder=" " aria-label="' + T.otpCode + '" required><span class="nxg-lb">' + T.otpCode + '</span><i class="nxg-ul"></i></label><p class="nxg-err" id="nxgE" role="alert"></p><button class="nxg-btn" id="nxgOtpGo" type="submit"><span class="nxg-bt">' + T.otpVerify + '</span></button><button class="nxg-link" id="nxgOtpResend" type="button">' + T.otpResend + '</button></form></div>';
+        el.innerHTML = '<div class="nxg-wrap is-signup">' + brand() + '<form class="nxg-card" id="nxgOtpF" novalidate><div class="nxg-pill"><span>' + T.otpTitle + '</span></div><p class="nxg-sub">' + T.otpHint + '</p><p class="nxg-sub" dir="ltr">' + esc(st.otpEmail) + '</p><label class="nxg-fld"><span class="nxg-ic">' + IC.mail + '</span><input name="token" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" minlength="8" pattern="[0-9]{8}" placeholder=" " aria-label="' + T.otpCode + '" required><span class="nxg-lb">' + T.otpCode + '</span><i class="nxg-ul"></i></label><p class="nxg-err" id="nxgE" role="alert"></p><button class="nxg-btn" id="nxgOtpGo" type="submit"><span class="nxg-bt">' + T.otpVerify + '</span></button><button class="nxg-link" id="nxgOtpResend" type="button">' + T.otpResend + '</button><button class="nxg-link" id="nxgOtpChange" type="button">' + T.otpChangeEmail + '</button></form></div>';
         el.querySelector('#nxgOtpF').onsubmit = verifyCode;
         el.querySelector('#nxgOtpResend').onclick = resendCode;
+        el.querySelector('#nxgOtpChange').onclick = function () { st.otp = false; st.signup = true; draw(); var em = el.querySelector('input[name="e"]'); if (em) { em.value = st.otpEmail; em.dispatchEvent(new Event('input', { bubbles: true })); } };
+        var otpInput = el.querySelector('input[name="token"]');
+        otpInput.addEventListener('input', function () { otpInput.value = otpInput.value.replace(/\\D/g, '').slice(0, 8); });
         fitGate(); setTimeout(fitGate, 80);
         var ti = el.querySelector('input[name="token"]');
         if (!coarse() && ti) ti.focus({ preventScroll: true });
@@ -324,7 +329,7 @@
       var form = ev.target, input = form.querySelector('input[name="token"]');
       var token = String(input.value || '').replace(/\D/g, '');
       var err = el.querySelector('#nxgE'), btn = el.querySelector('#nxgOtpGo');
-      if (!/^\d{6}$/.test(token)) { err.textContent = T.otpBad; return; }
+      if (!/^\d{8}$/.test(token)) { err.classList.remove('is-info'); err.textContent = T.otpBad; return; }
       btn.disabled = true; btn.classList.add('is-load'); err.textContent = '';
       try {
         var v = await A.sb.auth.verifyOtp({ email: st.otpEmail, token: token, type: 'signup' });
@@ -336,6 +341,7 @@
         st.otp = false;
         await finishLogin();
       } catch (e) {
+        err.classList.remove('is-info');
         err.textContent = errText(e, 'signup');
         btn.disabled = false; btn.classList.remove('is-load');
       }
@@ -343,12 +349,12 @@
 
     async function resendCode() {
       var b = el.querySelector('#nxgOtpResend'), err = el.querySelector('#nxgE');
-      b.disabled = true; err.textContent = '';
+      b.disabled = true; err.textContent = ''; err.classList.remove('is-info');
       try {
         var r = await A.sb.auth.resend({ type: 'signup', email: st.otpEmail });
         if (r.error) throw r.error;
-        err.textContent = T.otpSent;
-      } catch (e) { err.textContent = errText(e, 'signup'); }
+        err.textContent = T.otpSent; err.classList.add('is-info');
+      } catch (e) { err.classList.remove('is-info'); err.textContent = errText(e, 'signup'); }
       finally { b.disabled = false; }
     }
 
