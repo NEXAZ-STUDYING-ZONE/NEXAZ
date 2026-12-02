@@ -322,9 +322,9 @@
     async function verifyCode(ev) {
       ev.preventDefault();
       var form = ev.target, input = form.querySelector('input[name="token"]');
-      var token = String(input.value || '').replace(/\\D/g, '');
+      var token = String(input.value || '').replace(/\D/g, '');
       var err = el.querySelector('#nxgE'), btn = el.querySelector('#nxgOtpGo');
-      if (!/^\\d{6}$/.test(token)) { err.textContent = T.otpBad; return; }
+      if (!/^\d{6}$/.test(token)) { err.textContent = T.otpBad; return; }
       btn.disabled = true; btn.classList.add('is-load'); err.textContent = '';
       try {
         var v = await A.sb.auth.verifyOtp({ email: st.otpEmail, token: token, type: 'signup' });
