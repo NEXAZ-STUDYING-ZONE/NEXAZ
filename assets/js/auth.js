@@ -244,8 +244,8 @@
   var coarse = function () { return window.matchMedia && matchMedia('(pointer:coarse)').matches; };
 
   function errText(e, mode) {
-    var m = String((e && (e.message || e.code)) || '');
-    if (/otp_expired|token has expired|expired.*token/i.test(m)) return T.otpExpired;
+    var m = String(e ? (String(e.message || '') + ' ' + String(e.code || '')) : '');
+    if (/otp_expired|token expired|expired otp/i.test(m)) return T.otpExpired;
     if (/invalid.*(otp|token)|otp.*invalid|token.*invalid|invalid_token/i.test(m)) return T.otpWrong;
     if (/email not confirmed|email_not_confirmed/i.test(m)) return T.confirmRequired;
     if (/failed to fetch|network|load failed/i.test(m)) return T.net;
