@@ -21,6 +21,7 @@
   var ls = wrap(window.localStorage), ss = wrap(window.sessionStorage);
   var D = {
     ar: {
+      f0: 'مساحة دراسة هادئة وبسيطة', f1: 'مكتبة كتبك', f2: 'مؤقت التركيز', f3: 'السبورة الذكية',
       pLogin: 'تسجيل الدخول', pSignup: 'إنشاء حساب جديد', pPhoto: 'صورتك الشخصية',
       user: 'اسم المستخدم', mail: 'البريد الإلكتروني (اختياري)', pass: 'كلمة المرور', pass2: 'تأكيد كلمة المرور',
       terms: 'أوافق على الشروط والأحكام', go: 'تسجيل الدخول', create: 'إنشاء الحساب', or: 'أو',
@@ -35,6 +36,7 @@
       pick: 'اختيار صورة', pickOther: 'اختيار صورة أخرى', save: 'حفظ ومتابعة', skip: 'تخطي', drag: 'اسحب الصورة لضبطها', zoom: 'تكبير الصورة'
     },
     en: {
+      f0: 'A calm, simple space to study', f1: 'Your library', f2: 'Focus timer', f3: 'Smart board',
       pLogin: 'Log in', pSignup: 'Create new account', pPhoto: 'Your profile photo',
       user: 'Username', mail: 'Email (optional)', pass: 'Password', pass2: 'Confirm password',
       terms: 'I agree to the Terms & Conditions', go: 'Log in', create: 'Create account', or: 'or',
@@ -216,6 +218,12 @@
     var availW = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     var k = Math.min(1, availH / w.offsetHeight, availW / w.offsetWidth);
     if (k < 0.97) w.style.transform = 'scale(' + Math.max(k, 0.4).toFixed(3) + ')';
+    if (k < 0.97) {
+      var r = w.getBoundingClientRect(), er = el.getBoundingClientRect();
+      var want = er.top + parseFloat(cs.paddingTop) + Math.max(0, (availH - r.height) / 2);
+      var dy = want - r.top;
+      if (Math.abs(dy) > 1) w.style.transform = 'translateY(' + dy.toFixed(1) + 'px) scale(' + Math.max(k, 0.4).toFixed(3) + ')';
+    }
   }
   addEventListener('resize', fitGate);
   addEventListener('orientationchange', function () { setTimeout(fitGate, 120); });
@@ -228,10 +236,10 @@
     root.classList.remove('nx-gate');
   }
   function brand() {
-    return '<div class="nxg-brand"><img src="assets/img/emblem.webp?v=4" alt=""><div class="nxg-name">NEXUS</div><div class="nxg-tag"><i></i><span>Your Study Zone</span><i></i></div></div>';
+    return '<div class="nxg-brand"><img src="assets/img/emblem.webp?v=4" alt=""><div class="nxg-name">NEXUS</div><div class="nxg-tag"><i></i><span>Your Study Zone</span><i></i></div><p class="nxg-lead">' + T.f0 + '</p><ul class="nxg-feat"><li>' + T.f1 + '</li><li>' + T.f2 + '</li><li>' + T.f3 + '</li></ul></div>';
   }
   function fld(name, type, ph, icon, ac, ltr, eye) {
-    return '<label class="nxg-fld' + (eye ? ' has-eye' : '') + '"><span class="nxg-ic">' + icon + '</span><input name="' + name + '" type="' + type + '" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="' + ac + '"' + (ltr ? ' class="ltr" autocapitalize="none" spellcheck="false"' : '') + ' maxlength="' + (type === 'password' ? 72 : 60) + '">' + (eye ? '<button type="button" class="nxg-eye" data-eye="1" aria-label="' + T.show + '">' + IC.eye + '</button>' : '') + '</label>';
+    return '<label class="nxg-fld' + (eye ? ' has-eye' : '') + '"><span class="nxg-ic">' + icon + '</span><input name="' + name + '" type="' + type + '" placeholder=" " aria-label="' + ph + '" autocomplete="' + ac + '"' + (ltr ? ' class="ltr" autocapitalize="none" spellcheck="false"' : '') + ' maxlength="' + (type === 'password' ? 72 : 60) + '"><span class="nxg-lb">' + ph + '</span><i class="nxg-ul"></i>' + (eye ? '<button type="button" class="nxg-eye" data-eye="1" aria-label="' + T.show + '">' + IC.eye + '</button>' : '') + '</label>';
   }
   var coarse = function () { return window.matchMedia && matchMedia('(pointer:coarse)').matches; };
 
@@ -257,14 +265,14 @@
       var s = st.signup;
       el.innerHTML = '<div class="nxg-wrap' + (s ? ' is-signup' : '') + '">' + brand() +
         '<form class="nxg-card" id="nxgF" novalidate aria-label="' + (s ? T.pSignup : T.pLogin) + '">' +
-        '<div class="nxg-pill">' + IC.userPlus + '<span>' + (s ? T.pSignup : T.pLogin) + '</span></div>' +
+        '<div class="nxg-tabs" role="tablist"><button type="button" role="tab" class="nxg-tab" data-m="login" aria-selected="' + (!s) + '">' + T.pLogin + '</button><button type="button" role="tab" class="nxg-tab" data-m="signup" aria-selected="' + s + '">' + T.toSignup + '</button></div>' +
         fld('n', 'text', T.user, IC.user, 'username', false, false) +
         (s ? fld('e', 'email', T.mail, IC.mail, 'email', true, false) : '') +
         fld('p', 'password', T.pass, IC.lock, s ? 'new-password' : 'current-password', true, true) +
         (s ? fld('c', 'password', T.pass2, IC.lock, 'new-password', true, true) : '') +
         (s ? '<label class="nxg-terms"><input type="checkbox" name="t"><span>' + T.terms + '</span></label>' : '') +
         '<p class="nxg-err" id="nxgE" role="alert"></p>' +
-        '<button class="nxg-btn" id="nxgGo" type="submit"><span>' + (s ? T.create : T.go) + '</span>' + (s ? IC.userPlus : '') + '</button>' +
+        '<button class="nxg-btn" id="nxgGo" type="submit"><span class="nxg-bt">' + (s ? T.create : T.go) + '</span><span class="nxg-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M16.172 11 10.808 5.636l1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z" fill="currentColor"/></svg></span></button>' +
         '<div class="nxg-or">' + T.or + '</div>' +
         '<button class="nxg-btn nxg-ghost" id="nxgG" type="button">' + IC.google + '<span>' + (s ? T.google : T.googleIn) + '</span></button>' +
         '<div class="nxg-sw"><span>' + (s ? T.haveAcc : T.noAcc) + '</span><button type="button" id="nxgTg">' + (s ? T.toLogin : T.toSignup) + '</button></div>' +
@@ -273,13 +281,16 @@
       var f = el.querySelector('#nxgF');
       f.onsubmit = submit;
       el.querySelector('#nxgTg').onclick = function () { st.signup = !st.signup; draw(); };
+      Array.prototype.forEach.call(el.querySelectorAll('.nxg-tab'), function (b) {
+        b.onclick = function () { var m = b.getAttribute('data-m') === 'signup'; if (m !== st.signup) { st.signup = m; draw(); } };
+      });
       el.querySelector('#nxgG').onclick = google;
       var lv = el.querySelector('#nxgLv');
       if (lv) lv.onclick = leave;
       Array.prototype.forEach.call(el.querySelectorAll('[data-eye]'), function (b) {
         b.onclick = function () { var i = b.parentNode.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; };
       });
-      fitGate();
+      fitGate(); setTimeout(fitGate, 80); setTimeout(fitGate, 450);
       if (!coarse()) { var first = f.querySelector('input'); if (first) first.focus({ preventScroll: true }); }
     }
 
@@ -367,7 +378,7 @@
         '<button class="nxg-btn" id="nxgSave" type="button" disabled><span>' + T.save + '</span></button>' +
         '<button class="nxg-link" id="nxgSkip" type="button">' + T.skip + '</button>' +
         '</div></div>';
-      fitGate();
+      fitGate(); setTimeout(fitGate, 80); setTimeout(fitGate, 450);
       var cr = el.querySelector('#nxgCr'), cv = cr.querySelector('canvas'), cx = cv.getContext('2d');
       var zm = el.querySelector('#nxgZ'), dg = el.querySelector('#nxgD'), file = el.querySelector('#nxgFile');
       var pick = el.querySelector('#nxgPick'), save = el.querySelector('#nxgSave'), skip = el.querySelector('#nxgSkip'), err = el.querySelector('#nxgE');

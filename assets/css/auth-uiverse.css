@@ -1,116 +1,169 @@
-/* NEXUS — Login card v2 (Uiverse-style, floating labels, tabs)
+/* NEXUS — Login v3 "Portal"
+   تصميم جديد: لوحة هوية + نموذج (تقسيم على التابلت والديسكتوب، بطاقة واحدة على الموبايل)
+   مقتبس بتصرف من مكتبة Uiverse.io المفتوحة (MIT):
+   - حقل بخط سفلي متدرج (Akshdeep74644 / Uiverse)
+   - زر بسهم ينزلق عند المرور (AKAspidey01 / Uiverse)
    يُحمَّل بعد auth.css. للتراجع: احذف سطر الـ link من index.html. */
 
-@property --nxg-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.nxg{ --t:#2cf3ea; --m:#7ff6f0; --ink:#032a31; }
 
-.nxg { --c1:#2cf3ea; --c2:#7ff6f0; --ink:#032a31; }
-
-/* ---------- البطاقة ---------- */
-.nxg .nxg-card{
-  border:0; border-radius:30px; isolation:isolate; gap:14px;
-  background:
-    radial-gradient(120% 70% at 50% -10%, rgba(44,243,234,.16), transparent 60%),
-    linear-gradient(180deg, rgba(4,58,68,.80), rgba(2,30,40,.88));
-  -webkit-backdrop-filter:blur(18px) saturate(140%); backdrop-filter:blur(18px) saturate(140%);
-  box-shadow:0 30px 70px rgba(0,0,0,.45), 0 0 60px rgba(44,243,234,.20), inset 0 1px 0 rgba(255,255,255,.14);
+/* ================= البطاقة (موبايل) ================= */
+.nxg .nxg-wrap .nxg-card,
+.nxg .nxg-wrap.is-signup .nxg-card{
+  margin-top:16px; padding:18px 18px 16px; gap:12px; border-radius:26px;
+  border:1px solid rgba(44,243,234,.30);
+  background:linear-gradient(180deg, rgba(3,40,50,.80), rgba(2,24,32,.88));
+  -webkit-backdrop-filter:blur(16px) saturate(130%); backdrop-filter:blur(16px) saturate(130%);
+  box-shadow:0 26px 60px rgba(0,0,0,.45), 0 0 50px rgba(44,243,234,.14), inset 0 1px 0 rgba(255,255,255,.10);
 }
-.nxg .nxg-card::before{
-  content:""; position:absolute; inset:0; z-index:-1; padding:2px; border-radius:inherit; pointer-events:none;
-  background:conic-gradient(from var(--nxg-a), rgba(44,243,234,.12), #2cf3ea 18%, rgba(44,243,234,.12) 36%, rgba(127,246,240,.12) 60%, #7ff6f0 78%, rgba(44,243,234,.12));
-  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation:nxgSpinBorder 7s linear infinite;
+.nxg .nxg-lead,.nxg .nxg-feat{ display:none; }
+
+/* شارة صفحة الصورة الشخصية */
+.nxg .nxg-pill{ position:static; transform:none; align-self:center; height:44px; font-size:16px;
+  background:linear-gradient(180deg,#4ff6ee,#14c3c8); box-shadow:0 6px 18px rgba(44,243,234,.4), inset 0 1px 0 rgba(255,255,255,.6); }
+
+/* ================= التبويبات (خط سفلي) ================= */
+.nxg-tabs{ display:flex; border-bottom:1px solid rgba(255,255,255,.12); margin-bottom:2px; }
+.nxg-tab{ position:relative; flex:1; height:46px; font-weight:700; font-size:15.5px; color:rgba(255,255,255,.55); transition:color .25s; }
+.nxg-tab:hover{ color:rgba(255,255,255,.9); }
+.nxg-tab::after{ content:""; position:absolute; inset-inline:12%; bottom:-1px; height:3px; border-radius:3px;
+  background:linear-gradient(90deg,var(--t),var(--m)); box-shadow:0 0 12px rgba(44,243,234,.7);
+  transform:scaleX(0); transition:transform .3s cubic-bezier(.2,.8,.2,1); }
+.nxg-tab[aria-selected="true"]{ color:#fff; }
+.nxg-tab[aria-selected="true"]::after{ transform:scaleX(1); }
+.nxg-tab:focus-visible{ outline:2px solid #fff; outline-offset:-2px; border-radius:8px; }
+
+/* ================= الحقول: خط سفلي متدرج + عنوان عائم ================= */
+.nxg .nxg-wrap .nxg-fld{
+  height:60px; border-radius:14px; overflow:hidden;
+  background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.09);
+  transition:background .25s, border-color .25s, box-shadow .25s;
 }
-@keyframes nxgSpinBorder{ to{ --nxg-a:360deg; } }
-.nxg .nxg-card:has(.nxg-tabs){ margin-top:20px; padding:18px 20px 18px; }
-
-/* ---------- تبويبات دخول / حساب جديد ---------- */
-.nxg-tabs{ display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:18px;
-  background:rgba(0,0,0,.30); box-shadow:inset 0 1px 4px rgba(0,0,0,.4); }
-.nxg-tab{ height:46px; border-radius:14px; font-weight:700; font-size:15px; color:rgba(255,255,255,.72);
-  transition:background .25s, color .25s, box-shadow .25s; }
-.nxg-tab:hover{ color:#fff; }
-.nxg-tab[aria-selected="true"]{ color:var(--ink);
-  background:linear-gradient(180deg,#58f7ef,#19c9cc); box-shadow:0 6px 18px rgba(44,243,234,.4), inset 0 1px 0 rgba(255,255,255,.6); }
-.nxg-tab:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
-
-/* شارة صفحة الصورة الشخصية (كما كانت) */
-.nxg .nxg-pill{ background:linear-gradient(180deg,#4ff6ee,#14c3c8);
-  box-shadow:0 8px 22px rgba(44,243,234,.45), 0 0 0 4px rgba(3,26,33,.85), inset 0 1px 0 rgba(255,255,255,.6); }
-
-/* ---------- الحقول: عنوان عائم ---------- */
+.nxg .nxg-wrap .nxg-fld:hover{ border-color:rgba(44,243,234,.35); }
+.nxg .nxg-wrap .nxg-fld:focus-within{
+  background:rgba(44,243,234,.07); border-color:rgba(44,243,234,.55); box-shadow:0 0 0 4px rgba(44,243,234,.10);
+}
 .nxg .nxg-wrap .nxg-fld input{
-  height:58px; border-radius:16px; padding-block:20px 4px; padding-inline:50px 16px; font-size:16px;
-  background:rgba(1,28,36,.55); border:1.5px solid rgba(44,243,234,.26);
-  box-shadow:inset 0 2px 10px rgba(0,0,0,.35);
-  transition:border-color .25s, box-shadow .25s, background .25s;
+  height:100%; border:0; border-radius:0; background:transparent; box-shadow:none;
+  padding-block:20px 4px; padding-inline:50px 14px; font-size:16px;
 }
-.nxg .nxg-wrap.is-signup .nxg-fld input{ height:56px; }
-.nxg .nxg-wrap .nxg-fld.has-eye input{ padding-inline-end:50px; }
-.nxg .nxg-fld:hover input{ border-color:rgba(44,243,234,.55); }
-.nxg .nxg-fld input:focus{
-  background:rgba(2,44,54,.78); border-color:var(--c2);
-  box-shadow:0 0 0 4px rgba(44,243,234,.16), 0 0 22px rgba(44,243,234,.30), inset 0 2px 10px rgba(0,0,0,.3);
-}
+.nxg .nxg-wrap .nxg-fld.has-eye input{ padding-inline-end:52px; }
 .nxg .nxg-fld input::placeholder{ color:transparent; }
+
+.nxg-ul{ position:absolute; inset-inline:0; bottom:0; height:2px; background:rgba(255,255,255,.07); overflow:hidden; pointer-events:none; }
+.nxg-ul::before{ content:""; position:absolute; inset:0; transform:scaleX(0); transition:transform .45s cubic-bezier(.2,.8,.2,1);
+  background:linear-gradient(90deg,#12b7bd,#2cf3ea,#b6fbf7,#2cf3ea,#12b7bd); background-size:200% 100%; }
+.nxg-fld:focus-within .nxg-ul::before{ transform:scaleX(1); animation:nxgLine 3s linear infinite; }
+@keyframes nxgLine{ to{ background-position:-200% 0; } }
 
 .nxg-lb{
   position:absolute; inset-inline-start:50px; top:50%; transform:translateY(-50%);
-  max-width:calc(100% - 100px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  font-size:15px; font-weight:500; color:rgba(255,255,255,.62); pointer-events:none;
-  transition:top .2s ease, font-size .2s ease, color .2s ease, letter-spacing .2s ease;
+  max-width:calc(100% - 104px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  font-size:15px; font-weight:500; color:rgba(255,255,255,.60); pointer-events:none;
+  transition:top .22s ease, font-size .22s ease, color .22s ease;
 }
 .nxg-fld input:focus ~ .nxg-lb,
-.nxg-fld input:not(:placeholder-shown) ~ .nxg-lb{ top:17px; font-size:11.5px; font-weight:700; letter-spacing:.02em; color:var(--c1); }
-
-.nxg .nxg-ic{ color:rgba(255,255,255,.7); transition:color .25s, filter .25s, transform .25s; }
-.nxg .nxg-fld:focus-within .nxg-ic{ color:var(--c1); filter:drop-shadow(0 0 6px rgba(44,243,234,.8)); transform:translateY(-50%) scale(1.1); }
+.nxg-fld input:not(:placeholder-shown) ~ .nxg-lb{ top:17px; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--t); }
+.nxg .nxg-ic{ color:rgba(255,255,255,.65); transition:color .25s, filter .25s; }
+.nxg .nxg-fld:focus-within .nxg-ic{ color:var(--t); filter:drop-shadow(0 0 6px rgba(44,243,234,.8)); }
 .nxg .nxg-eye{ width:44px; height:44px; }
 
-/* ---------- الأزرار ---------- */
-.nxg .nxg-btn{ height:56px; border-radius:16px; font-size:17px; letter-spacing:.01em; }
+/* ================= الزر الرئيسي: سهم ينزلق ================= */
 .nxg .nxg-btn:not(.nxg-ghost){
-  overflow:hidden; color:var(--ink);
-  background:linear-gradient(100deg,#17d5d0 0%,#6ff3ec 50%,#b6fbf7 100%);
-  box-shadow:0 10px 26px rgba(44,243,234,.35), inset 0 0 0 1px rgba(255,255,255,.28);
+  position:relative; overflow:hidden; height:58px; border-radius:14px; font-size:17px; letter-spacing:.01em; color:var(--ink);
+  background:linear-gradient(100deg,#17d5d0 0%,#6ff3ec 55%,#b6fbf7 100%);
+  box-shadow:0 12px 28px rgba(44,243,234,.32), inset 0 0 0 1px rgba(255,255,255,.28);
 }
-.nxg .nxg-btn:not(.nxg-ghost)::before{
-  content:""; position:absolute; top:0; bottom:0; inset-inline-start:-60%; width:40%;
-  background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent); transform:skewX(-20deg);
-  transition:inset-inline-start .7s ease;
-}
-.nxg .nxg-btn:not(.nxg-ghost):hover:not(:disabled)::before{ inset-inline-start:120%; }
-.nxg .nxg-btn:not(.nxg-ghost):hover:not(:disabled){ box-shadow:0 14px 34px rgba(44,243,234,.55), inset 0 0 0 1px rgba(255,255,255,.4); }
+.nxg .nxg-btn:not(.nxg-ghost):hover:not(:disabled){ box-shadow:0 16px 36px rgba(44,243,234,.5), inset 0 0 0 1px rgba(255,255,255,.4); }
 .nxg .nxg-btn:active:not(:disabled){ transform:translateY(1px) scale(.99); }
+.nxg-ar{
+  position:absolute; inset-inline-end:9px; top:50%; margin-top:-20px; width:40px; height:40px; border-radius:50%;
+  display:grid; place-items:center; background:var(--ink); color:var(--t);
+  transform:translateY(64px); transition:transform .32s cubic-bezier(.2,.8,.2,1);
+}
+.nxg-btn:hover .nxg-ar,.nxg-btn:focus-visible .nxg-ar{ transform:none; }
+@media (hover:none){ .nxg-ar{ transform:none; } }
+html[dir="rtl"] .nxg-ar svg{ transform:scaleX(-1); }
+.nxg-btn.is-load .nxg-ar{ display:none; }
+
+/* زر Google */
 .nxg .nxg-ghost{
-  height:52px; font-size:15.5px; font-weight:600;
-  background:rgba(255,255,255,.07); border:1.5px solid rgba(255,255,255,.16);
+  height:52px; border-radius:14px; font-size:15.5px; font-weight:600;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16);
   -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); box-shadow:none;
   transition:background .25s, border-color .25s, transform .15s, box-shadow .25s;
 }
-.nxg .nxg-ghost:hover:not(:disabled){ background:rgba(255,255,255,.13); border-color:rgba(44,243,234,.6); box-shadow:0 8px 22px rgba(0,0,0,.25), 0 0 18px rgba(44,243,234,.22); transform:translateY(-1px); }
+.nxg .nxg-ghost:hover:not(:disabled){ background:rgba(255,255,255,.12); border-color:rgba(44,243,234,.6); box-shadow:0 0 20px rgba(44,243,234,.2); transform:translateY(-1px); }
 
-/* ---------- تفاصيل ---------- */
-.nxg .nxg-or{ color:rgba(255,255,255,.65); font-weight:600; font-size:13.5px; margin:0; }
-.nxg .nxg-or::before,.nxg .nxg-or::after{ background:linear-gradient(90deg,transparent,rgba(44,243,234,.5)); }
-.nxg .nxg-sw{ font-size:14px; color:rgba(255,255,255,.7); }
+/* تفاصيل صغيرة */
+.nxg .nxg-or{ margin:0; font-size:13px; font-weight:600; color:rgba(255,255,255,.6); }
+.nxg .nxg-or::before,.nxg .nxg-or::after{ background:linear-gradient(90deg,transparent,rgba(44,243,234,.45)); }
+.nxg .nxg-sw{ font-size:14px; color:rgba(255,255,255,.72); }
 .nxg .nxg-sw button,.nxg .nxg-link{ transition:color .2s, text-shadow .2s; }
 .nxg .nxg-sw button:hover,.nxg .nxg-link:hover{ color:#9ffcf6; text-shadow:0 0 10px rgba(44,243,234,.6); text-decoration:none; }
 .nxg .nxg-terms input{ border-radius:7px; transition:background .2s, box-shadow .2s, transform .2s; }
 .nxg .nxg-terms input:checked{ box-shadow:0 0 14px rgba(44,243,234,.7); transform:scale(1.06); }
-.nxg .nxg-err:not(:empty){
-  background:rgba(255,90,120,.12); border:1px solid rgba(255,140,160,.35); border-radius:14px;
-  padding:9px 12px; animation:nxgShake .4s ease;
-}
+.nxg .nxg-err:not(:empty){ background:rgba(255,90,120,.12); border:1px solid rgba(255,140,160,.35); border-radius:12px; padding:9px 12px; animation:nxgShake .4s ease; }
 @keyframes nxgShake{ 20%,60%{ transform:translateX(-5px); } 40%,80%{ transform:translateX(5px); } }
 
-@media (max-width:420px){
-  .nxg .nxg-card{ border-radius:26px; }
-  .nxg .nxg-card:has(.nxg-tabs){ padding:14px 14px 14px; }
-  .nxg .nxg-wrap .nxg-fld input{ height:56px; }
+@media (max-width:759px){
+  .nxg .nxg-wrap.is-signup .nxg-fld{ height:56px; }
+  .nxg .nxg-wrap.is-signup .nxg-btn:not(.nxg-ghost){ height:54px; }
 }
+@media (max-width:759px){
+  .nxg .nxg-wrap.is-signup .nxg-card{ padding:14px 16px; gap:9px; }
+}
+@media (max-width:420px){
+  .nxg .nxg-wrap .nxg-card,.nxg .nxg-wrap.is-signup .nxg-card{ padding:14px; border-radius:24px; }
+}
+
+/* ================= تابلت + ديسكتوب: لوحتان في إطار واحد ================= */
+@media (min-width:760px){
+  .nxg .nxg-wrap{
+    width:min(920px,100%); display:grid; grid-template-columns:minmax(280px,.9fr) 1.1fr; align-items:stretch;
+    border-radius:34px; overflow:hidden; border:1px solid rgba(44,243,234,.30);
+    background:rgba(2,22,30,.50); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    box-shadow:0 40px 90px rgba(0,0,0,.5), 0 0 90px rgba(44,243,234,.16);
+  }
+  .nxg .nxg-brand{
+    margin:0; padding:40px 30px; justify-content:center; position:relative; pointer-events:auto;
+    background:
+      radial-gradient(90% 60% at 15% 0%, rgba(44,243,234,.30), transparent 60%),
+      radial-gradient(80% 60% at 100% 100%, rgba(18,183,189,.38), transparent 60%),
+      linear-gradient(160deg, rgba(3,52,62,.92), rgba(2,24,32,.94));
+    background-size:140% 140%,140% 140%,100% 100%;
+    animation:nxgDrop .7s cubic-bezier(.2,.8,.2,1) both, nxgDrift 16s ease-in-out .7s infinite alternate;
+  }
+  .nxg .nxg-brand::before{ content:""; position:absolute; inset:0; pointer-events:none; opacity:.10;
+    background-image:linear-gradient(rgba(255,255,255,.9) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.9) 1px,transparent 1px);
+    background-size:34px 34px; -webkit-mask:radial-gradient(70% 70% at 50% 45%,#000,transparent); mask:radial-gradient(70% 70% at 50% 45%,#000,transparent); }
+  .nxg .nxg-brand > *{ position:relative; z-index:1; }
+  .nxg .nxg-brand img{ width:118px; }
+  .nxg .nxg-name{ font-size:50px; }
+  .nxg .nxg-lead{ display:block; margin:20px 0 0; max-width:280px; text-align:center; font-size:15px; line-height:1.75; color:rgba(255,255,255,.80); }
+  .nxg .nxg-feat{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; list-style:none; margin:18px 0 0; padding:0; }
+  .nxg .nxg-feat li{ display:flex; align-items:center; gap:8px; padding:7px 14px; border-radius:999px; font-size:13px; font-weight:600; color:#e2fffd;
+    background:rgba(255,255,255,.07); border:1px solid rgba(44,243,234,.30); }
+  .nxg .nxg-feat li::before{ content:""; width:6px; height:6px; border-radius:50%; background:var(--t); box-shadow:0 0 8px var(--t); }
+
+  .nxg .nxg-wrap .nxg-card,
+  .nxg .nxg-wrap.is-signup .nxg-card{
+    margin:0; border:0; border-radius:0; padding:30px 36px; justify-content:center;
+    border-inline-start:1px solid rgba(44,243,234,.18);
+    background:rgba(2,22,30,.55); box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none;
+  }
+  .nxg .nxg-wrap.is-signup .nxg-card{ padding-block:22px; gap:10px; margin:0; }
+  .nxg .nxg-wrap.is-signup .nxg-fld{ height:56px; }
+  .nxg .nxg-wrap.is-signup .nxg-btn:not(.nxg-ghost){ height:54px; }
+}
+@media (min-width:760px) and (max-height:640px){
+  .nxg .nxg-lead,.nxg .nxg-feat{ display:none; }
+  .nxg .nxg-brand{ padding:20px; }
+}
+@keyframes nxgDrift{ from{ background-position:0% 0%,100% 100%,0 0; } to{ background-position:30% 20%,70% 80%,0 0; } }
+
 @media (prefers-reduced-motion:reduce){
-  .nxg .nxg-card::before,.nxg .nxg-err:not(:empty){ animation:none; }
-  .nxg .nxg-btn::before{ display:none; }
-  .nxg-lb,.nxg .nxg-fld input,.nxg .nxg-ic{ transition:none; }
+  .nxg .nxg-brand{ animation:none !important; }
+  .nxg-fld:focus-within .nxg-ul::before,.nxg .nxg-err:not(:empty){ animation:none; }
+  .nxg-lb,.nxg-ar,.nxg-ul::before,.nxg-tab::after{ transition:none; }
 }
