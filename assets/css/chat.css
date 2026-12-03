@@ -231,3 +231,16 @@ html[dir=rtl] .ch-send svg{transform:scaleX(-1)}
 @media(max-height:480px){.ch-top{height:52px}}
 @media(min-width:1400px){.ch-msgs{padding:22px 6%}}
 @media(prefers-reduced-motion:reduce){.ch-rxs.ch-new{animation:none}.ch-main,.ch-tg,.ch-tg::after{transition:none}.ch-spin,.ch-neon.is-load svg{animation:none}}
+
+html:not(.nx-chat-on) #nav a[data-v="chat"],html:not(.nx-chat-on) #v-chat{display:none!important}
+@keyframes nxFlash{0%,100%{opacity:1;text-shadow:none}12%,52%,92%{opacity:.12}32%,72%{opacity:1;text-shadow:0 0 10px #2cf3ea,0 0 22px #2cf3ea}}
+.nx-flash{animation:nxFlash 1.2s ease-in-out 1}
+.hm-st.s1,.top a.user,.side-profile{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ch-top{position:relative}
+.ch-selbar{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--card);z-index:3}
+.ch-selbar[hidden]{display:none}
+.ch-selbar b{flex:1;min-width:0;font-size:16px}
+.ch-selbar .ch-rb[disabled]{opacity:.35;pointer-events:none}
+.ch-msgs.selmode .ch-m{cursor:pointer;-webkit-user-select:none;user-select:none}
+.ch-m.sel{outline:2px solid var(--acc);outline-offset:2px}
+.ch-m.sel::after{content:"✓";position:absolute;top:-8px;inset-inline-end:-8px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:12px;line-height:1;font-style:normal}
