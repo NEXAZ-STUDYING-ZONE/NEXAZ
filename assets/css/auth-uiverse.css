@@ -7,7 +7,6 @@
 
 .nxg{ --t:#2cf3ea; --m:#7ff6f0; --ink:#032a31; }
 
-/* ================= البطاقة (موبايل) ================= */
 .nxg .nxg-wrap .nxg-card,
 .nxg .nxg-wrap.is-signup .nxg-card{
   margin-top:16px; padding:18px 18px 16px; gap:12px; border-radius:26px;
@@ -18,11 +17,9 @@
 }
 .nxg .nxg-lead,.nxg .nxg-feat{ display:none; }
 
-/* شارة صفحة الصورة الشخصية */
 .nxg .nxg-pill{ position:static; transform:none; align-self:center; height:44px; font-size:16px;
   background:linear-gradient(180deg,#4ff6ee,#14c3c8); box-shadow:0 6px 18px rgba(44,243,234,.4), inset 0 1px 0 rgba(255,255,255,.6); }
 
-/* ================= التبويبات (خط سفلي) ================= */
 .nxg-tabs{ display:flex; border-bottom:1px solid rgba(255,255,255,.12); margin-bottom:2px; }
 .nxg-tab{ position:relative; flex:1; height:46px; font-weight:700; font-size:15.5px; color:rgba(255,255,255,.55); transition:color .25s; }
 .nxg-tab:hover{ color:rgba(255,255,255,.9); }
@@ -33,7 +30,6 @@
 .nxg-tab[aria-selected="true"]::after{ transform:scaleX(1); }
 .nxg-tab:focus-visible{ outline:2px solid #fff; outline-offset:-2px; border-radius:8px; }
 
-/* ================= الحقول: خط سفلي متدرج + عنوان عائم ================= */
 .nxg .nxg-wrap .nxg-fld{
   height:60px; border-radius:14px; overflow:hidden;
   background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.09);
@@ -68,7 +64,6 @@
 .nxg .nxg-fld:focus-within .nxg-ic{ color:var(--t); filter:drop-shadow(0 0 6px rgba(44,243,234,.8)); }
 .nxg .nxg-eye{ width:44px; height:44px; }
 
-/* ================= الزر الرئيسي: سهم ينزلق ================= */
 .nxg .nxg-btn:not(.nxg-ghost){
   position:relative; overflow:hidden; height:58px; border-radius:14px; font-size:17px; letter-spacing:.01em; color:var(--ink);
   background:linear-gradient(100deg,#17d5d0 0%,#6ff3ec 55%,#b6fbf7 100%);
@@ -86,7 +81,6 @@
 html[dir="rtl"] .nxg-ar svg{ transform:scaleX(-1); }
 .nxg-btn.is-load .nxg-ar{ display:none; }
 
-/* زر Google */
 .nxg .nxg-ghost{
   height:52px; border-radius:14px; font-size:15.5px; font-weight:600;
   background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16);
@@ -95,7 +89,6 @@ html[dir="rtl"] .nxg-ar svg{ transform:scaleX(-1); }
 }
 .nxg .nxg-ghost:hover:not(:disabled){ background:rgba(255,255,255,.12); border-color:rgba(44,243,234,.6); box-shadow:0 0 20px rgba(44,243,234,.2); transform:translateY(-1px); }
 
-/* تفاصيل صغيرة */
 .nxg .nxg-or{ margin:0; font-size:13px; font-weight:600; color:rgba(255,255,255,.6); }
 .nxg .nxg-or::before,.nxg .nxg-or::after{ background:linear-gradient(90deg,transparent,rgba(44,243,234,.45)); }
 .nxg .nxg-sw{ font-size:14px; color:rgba(255,255,255,.72); }
@@ -117,7 +110,6 @@ html[dir="rtl"] .nxg-ar svg{ transform:scaleX(-1); }
   .nxg .nxg-wrap .nxg-card,.nxg .nxg-wrap.is-signup .nxg-card{ padding:14px; border-radius:24px; }
 }
 
-/* ================= تابلت + ديسكتوب: لوحتان في إطار واحد ================= */
 @media (min-width:760px){
   .nxg .nxg-wrap{
     width:min(920px,100%); display:grid; grid-template-columns:minmax(280px,.9fr) 1.1fr; align-items:stretch;
