@@ -119,6 +119,31 @@
 
     </div>
 
+    <!-- Independent opening-screen recovery: keeps the app usable if the main bundle fails. -->
+    <script>
+      (function () {
+        var root = document.getElementById('nexa-opening');
+        if (!root) return;
+        var welcome = document.getElementById('nexa-welcome');
+        var enter = document.getElementById('nexa-welcome-enter');
+        var timer = setTimeout(function () {
+          if (!document.getElementById('nexa-opening')) return;
+          if (root.classList.contains('is-playing')) {
+            root.classList.remove('is-playing');
+            root.classList.add('is-welcome');
+            if (welcome) welcome.setAttribute('aria-hidden', 'false');
+          }
+        }, 3400);
+        function leave() {
+          clearTimeout(timer);
+          root.classList.add('is-leaving');
+          root.setAttribute('aria-hidden', 'true');
+          setTimeout(function () { if (root.parentNode) root.remove(); }, 800);
+        }
+        if (enter) enter.addEventListener('click', leave);
+      })();
+    </script>
+
     <svg class="sprite" aria-hidden="true"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></symbol>
 <symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></symbol>
@@ -455,6 +480,8 @@
     <script defer src="assets/js/section-loader.js?v=19"></script>
     <script src="assets/js/chat-config.js"></script>
     <script defer src="assets/js/auth.js?v=17"></script>
-    <script defer src="assets/js/chat.js?v=4"></script>
+    <script defer src="assets/js/chat.js?v=6"></script>
+    <script defer src="assets/js/nexus-phrases.js?v=2"></script>
+    <script defer src="assets/js/nexus-motivator.js?v=8"></script>
 </body>
 </html>
