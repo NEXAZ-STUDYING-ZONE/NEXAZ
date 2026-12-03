@@ -1,4 +1,3 @@
--- NEXUS chat schema. Run once in Supabase > SQL Editor.
 create extension if not exists pgcrypto;
 
 create table if not exists profiles(
@@ -45,7 +44,6 @@ create or replace function is_member(r uuid) returns boolean
 create policy "profiles read" on profiles for select to authenticated using (true);
 create policy "profiles insert own" on profiles for insert to authenticated with check (id=auth.uid());
 create policy "profiles update own" on profiles for update to authenticated using (id=auth.uid());
--- rooms are listed for discovery, but the password hash is never exposed (column grants below)
 create policy "rooms read" on rooms for select to authenticated using (kind='room' or is_member(id));
 create policy "members read" on members for select to authenticated using (is_member(room_id));
 create policy "messages read" on messages for select to authenticated using (is_member(room_id));
