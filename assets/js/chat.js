@@ -61,6 +61,18 @@
       copy: 'نسخ',
       edit: 'تعديل',
       del: 'حذف',
+      sxMore: 'المزيد',
+      sxSelect: 'تحديد',
+      sxSelectMsgs: 'تحديد الرسائل',
+      sxCount: '{n} محددة',
+      sxDelQ: 'حذف {n} من الرسائل؟',
+      sxDelMe: 'حذف لدي فقط',
+      sxDelAll: 'حذف للجميع',
+      sxDone: 'تم الحذف',
+      sxClear: 'مسح الدردشة',
+      sxClearQ: 'ستُمسح كل رسائل هذه الدردشة من عندك أنت فقط، ولن يتأثر الطرف الآخر.',
+      sxClearGo: 'مسح',
+      sxCleared: 'تم مسح الدردشة',
       delQ: 'حذف هذه الرسالة للجميع؟',
       gone: 'تم حذف هذه الرسالة',
       edited: 'تم التعديل',
@@ -149,6 +161,18 @@
       copy: 'Copy',
       edit: 'Edit',
       del: 'Delete',
+      sxMore: 'More',
+      sxSelect: 'Select',
+      sxSelectMsgs: 'Select messages',
+      sxCount: '{n} selected',
+      sxDelQ: 'Delete {n} message(s)?',
+      sxDelMe: 'Delete for me',
+      sxDelAll: 'Delete for everyone',
+      sxDone: 'Deleted',
+      sxClear: 'Clear chat',
+      sxClearQ: 'All messages in this chat will be cleared for you only. Others are not affected.',
+      sxClearGo: 'Clear',
+      sxCleared: 'Chat cleared',
       delQ: 'Delete this message for everyone?',
       gone: 'This message was deleted',
       edited: 'Edited',
@@ -322,6 +346,7 @@
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    dots: '<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>',
     ok: '<path d="M5 12l5 5 9-10"/>',
     chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
     reply: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v3"/>',
@@ -476,6 +501,29 @@
     if (!ok) return showFail(reconnect);
     init();
   }
+  var inited = false;
+  function chatOn() {
+    try {
+      return localStorage.getItem('nx.chat.on') === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+  window.NXCHAT = {
+    set: function (on) {
+      if (on) {
+        if (!inited) {
+          inited = true;
+          init();
+        }
+      } else if (inited) {
+        inited = false;
+        teardown();
+        mode = 'plain';
+        if (root) root.innerHTML = '';
+      }
+    }
+  };
   async function init() {
     if (!CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY) return plain(L.setup);
     await A.ready;
@@ -484,6 +532,7 @@
     if (!hooked) {
       hooked = true;
       A.onChange(function (s) {
+        if (!inited) return;
         if (s) boot();else {
           teardown();
           gate();
@@ -881,7 +930,7 @@
     if (changed) drawMsgs();
   }
   function previewText(x) {
-    var l = S.last[x.id],
+    var l = visLast(x.id),
       n = S.rxNote[x.id];
     if (n && (!l || n.t > +new Date(l.created_at))) return L.reacted.replace('{n}', n.name).replace('{e}', n.emoji).replace('{t}', n.text);
     if (!l) return x.kind === 'dm' ? '' : x.description || (x.has_password ? L.prot : L.pub);
@@ -894,7 +943,7 @@
     return '<span class="avw">' + av(name, sz, img) + (on ? '<i class="dot"></i>' : '') + '</span>';
   }
   function rowHtml(x) {
-    var l = S.last[x.id],
+    var l = visLast(x.id),
       on = x.kind === 'dm' && isOn(x.peer),
       nt = S.rxNote[x.id],
       tm = l ? l.created_at : null;
@@ -1233,14 +1282,22 @@
     var r = S.active,
       M = $('#chMain');
     if (!M) return;
+    S.selOn = false;
+    S.sel = {};
     if (!r) {
       M.innerHTML = '<div class="ch-empty">' + L.pick + '</div>';
       return;
     }
-    M.innerHTML = '<div class="ch-top"><button class="ch-rb ch-back" id="chBk" aria-label="' + L.back + '">' + ic('back') + '</button><span class="avw">' + av(r.name, 42, r.peerAvatar) + '<i class="dot" id="chDot" hidden></i></span><div class="t"><b>' + esc(r.name) + '</b><small id="chSub"></small></div></div>' + '<div class="ch-msgs" id="chM"></div>' + '<div class="ch-eb" id="chEb" hidden><span class="ico">' + ic('edit', 18) + '</span><div class="tx"><b>' + L.editing + '</b><small id="chEt"></small></div><button class="ch-rb" id="chEx" aria-label="' + L.cancel + '">' + ic('x', 18) + '</button></div>' + '<div class="ch-eb" id="chRb" hidden><span class="ico">' + ic('reply', 18) + '</span><div class="tx"><b id="chRn"></b><small id="chRt2"></small></div><button class="ch-rb" id="chRx" aria-label="' + L.cancel + '">' + ic('x', 18) + '</button></div>' + '<div class="ch-in"><textarea id="chT2" rows="1" placeholder="' + L.msg + '" aria-label="' + L.msg + '"></textarea><button class="ch-rb" id="chG" aria-label="GIF"><span class="gifb">GIF</span></button><button class="ch-rb" id="chE2" aria-label="emoji">' + ic('smile', 26) + '</button><button class="ch-send" id="chS" aria-label="' + L.sendL + '">' + ic('send', 21) + '</button></div>';
+    M.innerHTML = '<div class="ch-top"><button class="ch-rb ch-back" id="chBk" aria-label="' + L.back + '">' + ic('back') + '</button><span class="avw">' + av(r.name, 42, r.peerAvatar) + '<i class="dot" id="chDot" hidden></i></span><div class="t"><b>' + esc(r.name) + '</b><small id="chSub"></small></div><button class="ch-rb" id="chMore" aria-label="' + L.sxMore + '">' + ic('dots', 22) + '</button><div class="ch-selbar" id="chSelBar" hidden><button class="ch-rb" id="chSx" aria-label="' + L.cancel + '">' + ic('x', 20) + '</button><b id="chSn"></b><button class="ch-rb" id="chSc" aria-label="' + L.copy + '">' + ic('copy', 20) + '</button><button class="ch-rb" id="chSd" aria-label="' + L.del + '">' + ic('trash', 20) + '</button></div></div>' + '<div class="ch-msgs" id="chM"></div>' + '<div class="ch-eb" id="chEb" hidden><span class="ico">' + ic('edit', 18) + '</span><div class="tx"><b>' + L.editing + '</b><small id="chEt"></small></div><button class="ch-rb" id="chEx" aria-label="' + L.cancel + '">' + ic('x', 18) + '</button></div>' + '<div class="ch-eb" id="chRb" hidden><span class="ico">' + ic('reply', 18) + '</span><div class="tx"><b id="chRn"></b><small id="chRt2"></small></div><button class="ch-rb" id="chRx" aria-label="' + L.cancel + '">' + ic('x', 18) + '</button></div>' + '<div class="ch-in"><textarea id="chT2" rows="1" placeholder="' + L.msg + '" aria-label="' + L.msg + '"></textarea><button class="ch-rb" id="chG" aria-label="GIF"><span class="gifb">GIF</span></button><button class="ch-rb" id="chE2" aria-label="emoji">' + ic('smile', 26) + '</button><button class="ch-send" id="chS" aria-label="' + L.sendL + '">' + ic('send', 21) + '</button></div>';
     $('#chBk').onclick = function () {
       $('#chR').classList.remove('open');
     };
+    $('#chMore').onclick = function () {
+      moreMenu(this);
+    };
+    $('#chSx').onclick = selEnd;
+    $('#chSc').onclick = selCopy;
+    $('#chSd').onclick = selDelete;
     var T = $('#chT2');
     T.oninput = function () {
       grow(T);
@@ -1250,7 +1307,7 @@
         e.preventDefault();
         sendText();
       } else if (e.key === 'Escape') {
-        if (S.edit) cancelEdit();else if (S.reply) cancelReply();
+        if (S.selOn) selEnd();else if (S.edit) cancelEdit();else if (S.reply) cancelReply();
       }
     };
     $('#chS').onclick = sendText;
@@ -1264,6 +1321,11 @@
     };
     var B = $('#chM');
     B.onclick = function (e) {
+      if (S.selOn) {
+        var se = e.target.closest('.ch-m[data-i]');
+        if (se) selToggle(se.dataset.i);
+        return;
+      }
       var q = e.target.closest('.ch-qt');
       if (q) return jumpTo(+q.dataset.q);
       var x = e.target.closest('.ch-rxs');
@@ -1273,12 +1335,17 @@
       if (e.detail > 1 && e.target.closest('.ch-m')) e.preventDefault();
     };
     B.ondblclick = function (e) {
+      if (S.selOn) return;
       if (Date.now() - lastTouch < 700) return;
       var el = e.target.closest('.ch-m[data-i]');
       if (!el || el.classList.contains('del') || e.target.closest('.ch-qt,.ch-rxs')) return;
       openMenu(+el.dataset.i, el, true);
     };
     B.oncontextmenu = function (e) {
+      if (S.selOn) {
+        e.preventDefault();
+        return;
+      }
       var el = e.target.closest('.ch-m[data-i]');
       if (el && !el.classList.contains('del')) {
         e.preventDefault();
@@ -1288,6 +1355,7 @@
     var lp = 0,
       sw = null;
     B.ontouchstart = function (e) {
+      if (S.selOn) return;
       var el = e.target.closest('.ch-m[data-i]');
       if (!el || el.classList.contains('del')) return;
       var t = e.touches[0];
@@ -1366,6 +1434,195 @@
     T.style.height = Math.max(44, Math.min(T.scrollHeight, 120)) + 'px';
     T.style.overflowY = T.scrollHeight > 120 ? 'auto' : 'hidden';
   }
+  var hid = null,
+    hidFor = null;
+  function hLoad() {
+    if (hid && me && hidFor === me.id) return hid;
+    hidFor = me ? me.id : null;
+    try {
+      hid = JSON.parse(localStorage.getItem('nx.chat.hide.' + hidFor)) || {};
+    } catch (e) {
+      hid = {};
+    }
+    if (!hid.ids) hid.ids = {};
+    if (!hid.clr) hid.clr = {};
+    return hid;
+  }
+  function hSave() {
+    try {
+      localStorage.setItem('nx.chat.hide.' + hidFor, JSON.stringify(hid));
+    } catch (e) {}
+  }
+  function hidden(m) {
+    if (!me || !m || typeof m.id !== 'number') return false;
+    var h = hLoad(),
+      c = h.clr[m.room_id || (S.active && S.active.id)];
+    return !!(h.ids[m.id] || c && m.id <= c);
+  }
+  function visLast(rid) {
+    var l = S.last[rid];
+    return l && hidden(l) ? null : l;
+  }
+  function selMark() {
+    var box = $('#chM'),
+      bar = $('#chSelBar');
+    if (box) {
+      box.classList.toggle('selmode', !!S.selOn);
+      box.querySelectorAll('.ch-m[data-i]').forEach(function (el) {
+        el.classList.toggle('sel', !!(S.sel && S.sel[el.dataset.i]));
+      });
+    }
+    if (bar) {
+      var n = Object.keys(S.sel || {}).length,
+        c = $('#chSn');
+      bar.hidden = !S.selOn;
+      if (c) c.textContent = n ? L.sxCount.replace('{n}', n) : L.sxSelect;
+      ['chSc', 'chSd'].forEach(function (k) {
+        var b = $('#' + k);
+        if (b) b.disabled = !n;
+      });
+    }
+  }
+  function selStart(id) {
+    S.selOn = true;
+    S.sel = {};
+    if (id) S.sel[id] = 1;
+    closeMenu();
+    selMark();
+  }
+  function selEnd() {
+    S.selOn = false;
+    S.sel = {};
+    selMark();
+  }
+  function selToggle(id) {
+    if (!S.sel) S.sel = {};
+    var m = S.msgs.find(function (z) {
+      return String(z.id) === String(id);
+    });
+    if (!m || typeof m.id !== 'number') return;
+    if (S.sel[id]) delete S.sel[id];else S.sel[id] = 1;
+    if (!Object.keys(S.sel).length) return selEnd();
+    selMark();
+  }
+  function selList() {
+    return S.msgs.filter(function (m) {
+      return S.sel && S.sel[m.id];
+    });
+  }
+  function selCopy() {
+    var t = selList().filter(function (m) {
+      return m.kind === 'text' && !m.deleted_at && m.body;
+    }).map(function (m) {
+      return m.body;
+    }).join('\n');
+    if (!t) return;
+    copyMsg({
+      body: t
+    });
+    selEnd();
+  }
+  function selDelete() {
+    var list = selList();
+    if (!list.length) return;
+    var mine = list.every(function (m) {
+      return m.sender === me.id && !m.deleted_at && typeof m.id === 'number';
+    });
+    var md = modal('<h3>' + L.sxDelQ.replace('{n}', list.length) + '</h3>' + (mine ? '<button class="ch-btn ch-dg" id="da">' + L.sxDelAll + '</button>' : '') + '<button class="ch-btn ch-dg" id="dm">' + L.sxDelMe + '</button><button id="dn" class="ch-cx">' + L.cancel + '</button>');
+    md.querySelector('#dn').onclick = function () {
+      md.remove();
+    };
+    md.querySelector('#dm').onclick = function () {
+      md.remove();
+      var h = hLoad();
+      list.forEach(function (m) {
+        h.ids[m.id] = 1;
+      });
+      hSave();
+      selEnd();
+      drawMsgs();
+      drawList();
+      toast(L.sxDone);
+    };
+    var da = md.querySelector('#da');
+    if (da) da.onclick = async function () {
+      md.remove();
+      var bad = 0;
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i];
+        var r = await sb.rpc('delete_message', {
+          p_id: m.id
+        });
+        if (r.error || !r.data) {
+          bad++;
+          continue;
+        }
+        var cur = S.msgs.find(function (z) {
+          return z.id === m.id;
+        }) || m;
+        cur.deleted_at = new Date().toISOString();
+        cur.body = null;
+        cur.gif_url = null;
+        if (S.edit && S.edit.id === m.id) cancelEdit();
+        if (S.reply && S.reply.id === m.id) cancelReply();
+      }
+      selEnd();
+      drawMsgs();
+      drawList();
+      if (bad) toast(L.fail);
+    };
+  }
+  function clearChat() {
+    var r = S.active;
+    if (!r) return;
+    var md = modal('<h3>' + L.sxClear + '</h3><p class="ch-q">' + L.sxClearQ + '</p><button class="ch-btn ch-dg" id="cy">' + L.sxClearGo + '</button><button id="cn" class="ch-cx">' + L.cancel + '</button>');
+    md.querySelector('#cn').onclick = function () {
+      md.remove();
+    };
+    md.querySelector('#cy').onclick = function () {
+      md.remove();
+      var top = 0;
+      S.msgs.forEach(function (m) {
+        if (typeof m.id === 'number' && m.id > top) top = m.id;
+      });
+      var l = S.last[r.id];
+      if (l && typeof l.id === 'number' && l.id > top) top = l.id;
+      var h = hLoad();
+      h.clr[r.id] = top;
+      hSave();
+      selEnd();
+      drawMsgs();
+      drawList();
+      toast(L.sxCleared);
+    };
+  }
+  function moreMenu(anchor) {
+    closeMenu();
+    var mn = document.createElement('div');
+    mn.className = 'ch-menu';
+    mn.id = 'chMenu';
+    mn.setAttribute('role', 'menu');
+    mn.innerHTML = '<button role="menuitem" data-a="select">' + ic('ok', 18) + '<span>' + L.sxSelectMsgs + '</span></button><button role="menuitem" data-a="clear" class="dg">' + ic('trash', 18) + '<span>' + L.sxClear + '</span></button>';
+    var main = $('#chMain');
+    main.appendChild(mn);
+    var a = anchor.getBoundingClientRect(),
+      b = main.getBoundingClientRect();
+    mn.style.top = a.bottom - b.top + 4 + 'px';
+    mn.style.left = Math.max(8, Math.min(a.left - b.left + a.width / 2 - mn.offsetWidth / 2, b.width - mn.offsetWidth - 8)) + 'px';
+    menuAt = Date.now();
+    mn.onclick = function (e) {
+      var bt = e.target.closest('button');
+      if (!bt) return;
+      closeMenu();
+      if (bt.dataset.a === 'select') selStart();else clearChat();
+    };
+    setTimeout(function () {
+      document.addEventListener('click', function f(e) {
+        document.removeEventListener('click', f, true);
+        if (!e.target.closest('#chMenu')) closeMenu();
+      }, true);
+    }, 0);
+  }
   function snippet(m) {
     if (!m) return L.msgFallback;
     if (m.deleted_at) return L.gone;
@@ -1412,7 +1669,9 @@
       last = '',
       h = '',
       grp = S.active.kind === 'room';
-    S.msgs.forEach(function (m) {
+    S.msgs.filter(function (m) {
+      return !hidden(m);
+    }).forEach(function (m) {
       var d = dayKey(m.created_at);
       if (d !== last) {
         last = d;
@@ -1429,6 +1688,7 @@
       if (gone) h += '<div class="' + cls + ' del" data-i="' + m.id + '">' + who + '<span class="gn">' + ic('ban', 15) + L.gone + '</span>' + meta + '</div>';else if (m.kind === 'gif' && safeGif(m.gif_url)) h += '<div class="' + cls + ' g" data-i="' + m.id + '">' + who + more + quoteHtml(m) + '<img src="' + esc(m.gif_url) + '" alt="GIF" loading="lazy" draggable="false">' + rx + meta + '</div>';else h += '<div class="' + cls + (m._pending ? ' pd' : '') + '" data-i="' + m.id + '">' + who + more + quoteHtml(m) + '<span class="ch-tx">' + esc(m.body) + '</span>' + rx + meta + '</div>';
     });
     box.innerHTML = h;
+    selMark();
     if (stick || near) box.scrollTop = box.scrollHeight;else box.scrollTop = st;
     box.querySelectorAll('.g img').forEach(function (im) {
       im.onload = function () {
@@ -1464,6 +1724,7 @@
       items = [];
     items.push(['reply', L.reply, 'reply']);
     if (m.kind === 'text') items.push(['copy', L.copy, 'copy']);
+    items.push(['select', L.sxSelect, 'ok']);
     if (mine && m.kind === 'text' && Date.now() - new Date(m.created_at) < EDIT_MS) items.push(['edit', L.edit, 'edit']);
     if (mine) items.push(['del', L.del, 'trash']);
     var cur = (S.rx[id] || {})[me.id];
@@ -1502,7 +1763,7 @@
       var act = bt.dataset.a;
       if (act === 'more') pop('emoji', function (c) {
         react(id, c);
-      });else if (act === 'reply') startReply(m);else if (act === 'copy') copyMsg(m);else if (act === 'edit') startEdit(m);else if (act === 'del') delAsk(m);
+      });else if (act === 'reply') startReply(m);else if (act === 'copy') copyMsg(m);else if (act === 'select') selStart(String(id));else if (act === 'edit') startEdit(m);else if (act === 'del') delAsk(m);
     };
     mn.onkeydown = function (e) {
       if (e.key === 'Escape') closeMenu();
@@ -1969,6 +2230,7 @@
     passive: true
   });
   new MutationObserver(function () {
+    if (!inited) return;
     if (mode === 'gate') return gate();
     if (mode === 'fail') return showFail(failRetry);
     if (mode !== 'app' || !me) return;
@@ -1985,5 +2247,8 @@
     attributes: true,
     attributeFilter: ['lang']
   });
-  init();
+  if (chatOn()) {
+    inited = true;
+    init();
+  }
 })();
