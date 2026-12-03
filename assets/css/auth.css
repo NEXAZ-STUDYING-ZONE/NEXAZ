@@ -157,10 +157,7 @@ html.nx-arrive #nexa-opening{animation:nxArriveIn 1.1s cubic-bezier(.2,.8,.2,1) 
   .nxg-wrap.is-signup .nxg-brand img{width:84px}
 }
 
-/* OTP status feedback */
 .nxg-err.is-info{color:#8ecbff;background:rgba(34,126,211,.14);border:1px solid rgba(112,183,255,.32);border-radius:12px;padding:8px 10px;}
 
-
-/* Language switch is available only on login, signup and email-verification screens. */
 .nx-lang-toggle{display:none!important}
 html.nx-gate body>#nxLanguageToggle:not(#nxGate){display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:2147483647!important}
