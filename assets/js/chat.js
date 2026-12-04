@@ -43,6 +43,7 @@
       stq: 'ابحث في الملصقات…',
       setup: 'لم يتم ضبط الخادم بعد. أضف بيانات Supabase في assets/js/chat-config.js',
       offline: 'تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.',
+      chatOffline: 'أنت تعمل الآن بنسخة بدون اتصال بالإنترنت، لذلك الدردشة غير متاحة.',
       none: 'لا توجد محادثات بعد. أنشئ مجموعة أو ابحث عن مستخدم.',
       pick: 'اختر محادثة للبدء',
       today: 'اليوم',
@@ -143,6 +144,7 @@
       stq: 'Search stickers…',
       setup: 'Server not configured. Add Supabase keys in assets/js/chat-config.js',
       offline: 'Could not reach the server. Check your connection and try again.',
+      chatOffline: "You're using the offline version right now, so chat isn't available.",
       none: 'No chats yet. Create a group or find a user.',
       pick: 'Pick a chat to start',
       today: 'Today',
@@ -468,6 +470,15 @@
     root.innerHTML = '<div class="ch">' + failBox(msg || L.offline) + '</div>';
     bindRetry(root, retry);
   }
+  function offlineBox() {
+    return '<div class="ch-fail"><div class="ch-fic">' + ic('ban', 30) + '</div><p>' + esc(L.chatOffline) + '</p><button class="ch-neon" id="chRt" type="button">' + ic('refresh', 20) + '<span>' + L.retry + '</span></button></div>';
+  }
+  function offlineNotice() {
+    mode = 'fail';
+    failRetry = init;
+    root.innerHTML = '<div class="ch">' + offlineBox() + '</div>';
+    bindRetry(root, init);
+  }
   function failMain(msg, retry) {
     var M = $('#chMain');
     if (!M) return;
@@ -527,7 +538,7 @@
   async function init() {
     if (!CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY) return plain(L.setup);
     await A.ready;
-    if (A.failed || !A.sb) return showFail(reconnect);
+    if (A.failed || !A.sb) return navigator.onLine ? showFail(reconnect) : offlineNotice();
     sb = A.sb;
     if (!hooked) {
       hooked = true;

@@ -5,6 +5,7 @@
   var APPLIED = 'nx.auth.applied';
   var PHOTO_DONE = 'nx.auth.photo.';
   var KEEP = 'nx.auth.keep';
+  var GUEST_KEY = 'nx.offline.guest';
   var PHOTO_KEY = 'nexa-profile-photo-v1';
   var root = document.documentElement;
   var A = window.NXAuth = { enabled: !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY), failed: false, sb: null, session: null, profile: null, listeners: [] };
@@ -27,7 +28,8 @@
       terms: 'أوافق على الشروط والأحكام', go: 'تسجيل الدخول', create: 'إنشاء الحساب', or: 'أو',
       google: 'التسجيل باستخدام Google', googleIn: 'الدخول باستخدام Google',
       haveAcc: 'لديك حساب بالفعل؟', noAcc: 'ليس لديك حساب؟', toLogin: 'تسجيل الدخول', toSignup: 'إنشاء حساب',
-      show: 'إظهار كلمة المرور', cancel: 'إلغاء', offline: 'متابعة بدون حساب', lang: 'English',
+      show: 'إظهار كلمة المرور', cancel: 'إلغاء', lang: 'English',
+      offTitle: 'لا يوجد اتصال بالإنترنت', offDesc: 'لم نتمكن من الاتصال بالإنترنت. تحقق من اتصالك ثم أعد المحاولة، أو تابع الآن بنسخة بدون اتصال (الدردشة لن تكون متاحة).', retry: 'إعادة المحاولة', useOffline: 'المتابعة بدون اتصال', stillOffline: 'ما زال لا يوجد اتصال بالإنترنت',
       eName: 'اكتب اسم مستخدم من حرفين على الأقل', ePass: 'كلمة المرور 6 أحرف على الأقل', eMatch: 'كلمتا المرور غير متطابقتين',
       eTerms: 'يجب الموافقة على الشروط والأحكام', eMail: 'البريد الإلكتروني غير صحيح', taken: 'اسم المستخدم مأخوذ، جرّب اسماً آخر', emailExists: 'هذا البريد الإلكتروني لديه حساب بالفعل. جرّب تسجيل الدخول.',
       wrong: 'اسم المستخدم أو كلمة المرور غير صحيحة', fail: 'حدث خطأ، حاول مرة أخرى', net: 'تعذّر الاتصال بالخادم، تحقق من الإنترنت',
@@ -42,7 +44,8 @@
       terms: 'I agree to the Terms & Conditions', go: 'Log in', create: 'Create account', or: 'or',
       google: 'Sign up with Google', googleIn: 'Continue with Google',
       haveAcc: 'Already have an account?', noAcc: "Don't have an account?", toLogin: 'Log in', toSignup: 'Sign up',
-      show: 'Show password', cancel: 'Cancel', offline: 'Continue without an account', lang: 'العربية',
+      show: 'Show password', cancel: 'Cancel', lang: 'العربية',
+      offTitle: 'No internet connection', offDesc: 'We couldn’t reach the internet. Check your connection and retry, or continue now with the offline version (chat won’t be available).', retry: 'Retry', useOffline: 'Continue offline', stillOffline: 'Still no internet connection',
       eName: 'Enter a username of at least 2 characters', ePass: 'Password must be at least 6 characters', eMatch: 'Passwords do not match',
       eTerms: 'You must accept the Terms & Conditions', eMail: 'Invalid email address', taken: 'Username is taken, try another one', emailExists: 'An account already exists with this email. Try logging in.',
       wrong: 'Wrong username or password', fail: 'Something went wrong, try again', net: 'Cannot reach the server, check your connection',
@@ -83,7 +86,8 @@
     userPlus: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9.5" cy="7.5" r="4.2"/><path d="M1.5 21c0-4.6 3.4-7.4 8-7.4 1.7 0 3.2.4 4.4 1.1V21z"/><path d="M19 11v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>',
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     camera: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3 7.2 5H4.5A2.5 2.5 0 0 0 2 7.5v11A2.5 2.5 0 0 0 4.5 21h15a2.5 2.5 0 0 0 2.5-2.5v-11A2.5 2.5 0 0 0 19.5 5h-2.7L15 3zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>',
-    google: '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>'
+    google: '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>',
+    wifiOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 6 0"/><path d="M5 13a10 10 0 0 1 3.5-2.4M12.5 8.1A10 10 0 0 1 19 13"/><path d="M2 8.5A15 15 0 0 1 6.3 5.8M16 5.3A15 15 0 0 1 22 8.5"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor" stroke="none"/></svg>'
   };
 
   var seed = function () {
@@ -484,6 +488,42 @@
     draw();
   }
 
+  function openOfflineGate() {
+    var el = gateEl();
+    el.onkeydown = null;
+    A.refreshLanguage = function () { draw(); };
+    function draw() {
+      el.setAttribute('dir', gl === 'ar' ? 'rtl' : 'ltr');
+      el.setAttribute('lang', gl);
+      el.innerHTML = '<div class="nxg-wrap">' + brand() +
+        '<div class="nxg-card" style="align-items:center;text-align:center">' +
+        '<div class="nxg-pill">' + IC.wifiOff + '<span>' + T.offTitle + '</span></div>' +
+        '<p class="nxg-sub">' + T.offDesc + '</p>' +
+        '<p class="nxg-err" id="nxgE" role="alert"></p>' +
+        '<button class="nxg-btn" id="nxgRetry" type="button"><span class="nxg-bt">' + T.retry + '</span></button>' +
+        '<button class="nxg-btn nxg-ghost" id="nxgGuest" type="button"><span>' + T.useOffline + '</span></button>' +
+        '</div></div>';
+      el.querySelector('#nxgRetry').onclick = async function (ev) {
+        var b = ev.currentTarget, err = el.querySelector('#nxgE');
+        b.disabled = true; b.classList.add('is-load'); err.textContent = '';
+        try {
+          await connect();
+        } catch (e) {
+          err.textContent = T.stillOffline;
+          b.disabled = false; b.classList.remove('is-load');
+        }
+      };
+      el.querySelector('#nxgGuest').onclick = function () {
+        ss.set(GUEST_KEY, '1');
+        var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        el.classList.add('is-out');
+        setTimeout(closeGate, reduce ? 0 : 650);
+      };
+      fitGate(); setTimeout(fitGate, 80); setTimeout(fitGate, 450);
+    }
+    draw();
+  }
+
   function photoStep(name, presetImg) {
     return new Promise(function (resolve) {
       var el = gateEl();
@@ -636,6 +676,7 @@
     }
     cleanUrl();
     if (r.data.session) {
+      ss.del(GUEST_KEY);
       A.session = r.data.session;
       keepSession(A.session);
       A.profile = await ensureProfile(A.session.user);
@@ -652,14 +693,18 @@
 
   A.ready = (async function () {
     if (!A.enabled) { root.classList.remove('nx-gate'); return; }
-    if (root.classList.contains('nx-gate')) openGate({ mode: 'login' });
+    var guestFlag = ss.get(GUEST_KEY) === '1';
+    if (root.classList.contains('nx-gate') && !guestFlag) openGate({ mode: 'login' });
     await connect();
   })().catch(function () {
     A.failed = true;
     if (!A.session && !hasStored()) {
-      var g = document.getElementById('nxGate');
-      if (!g || !g.querySelector('input[name=n]')) openGate({ mode: 'login' });
+      openOfflineGate();
     } else closeGate();
+  });
+
+  addEventListener('online', function () {
+    if (ss.get(GUEST_KEY) === '1' && !A.session) A.reconnect();
   });
 
   A.reconnect = async function () {
