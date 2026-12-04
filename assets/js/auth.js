@@ -698,9 +698,9 @@
     await connect();
   })().catch(function () {
     A.failed = true;
-    if (!A.session && !hasStored()) {
-      openOfflineGate();
-    } else closeGate();
+    A.session = null;
+    A.profile = null;
+    openOfflineGate();
   });
 
   addEventListener('online', function () {
