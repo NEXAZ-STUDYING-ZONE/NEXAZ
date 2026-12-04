@@ -71,7 +71,7 @@
   var load = function (src) { return new Promise(function (ok, no) { var s = document.createElement('script'), timer = setTimeout(function () { s.onload = s.onerror = null; if (s.parentNode) s.parentNode.removeChild(s); no(new Error('script_load_timeout')); }, 15000); s.src = src; s.onload = function () { clearTimeout(timer); ok(); }; s.onerror = function () { clearTimeout(timer); if (s.parentNode) s.parentNode.removeChild(s); no(new Error('script_load_failed: ' + src)); }; document.head.appendChild(s); }); };
   function isNetworkError(e) {
     var m = String(e && (e.message || e.name || e.code) || e || '');
-    return !!(navigator && navigator.onLine === false) || /failed to fetch|network request failed|networkerror|load failed|err_network|connection (?:refused|reset|timed out)|script_load_(?:failed|timeout)/i.test(m);
+    return /failed to fetch|network request failed|networkerror|load failed|err_network|connection (?:refused|reset|timed out)|script_load_(?:failed|timeout)/i.test(m);
   }
   function retryableError(e) {
     var status = Number(e && (e.status || e.statusCode));
