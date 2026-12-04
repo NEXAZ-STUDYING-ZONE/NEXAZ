@@ -9,7 +9,7 @@
   var PHOTO_KEY = 'nexa-profile-photo-v1';
   var root = document.documentElement;
   var A = window.NXAuth = { enabled: !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY), failed: false, sb: null, session: null, profile: null, listeners: [] };
-  var busy = false, manualOut = false;
+  var busy = false, manualOut = false, offlineGateOpen = false;
 
   var isAr = function () { return document.documentElement.lang === 'ar'; };
   var wrap = function (s) {
@@ -68,7 +68,31 @@
   };
   var ts = function (k) { return TS[isAr() ? 'ar' : 'en'][k]; };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var load = function (src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); };
+  var load = function (src) { return new Promise(function (ok, no) { var s = document.createElement('script'), timer = setTimeout(function () { s.onload = s.onerror = null; if (s.parentNode) s.parentNode.removeChild(s); no(new Error('script_load_timeout')); }, 15000); s.src = src; s.onload = function () { clearTimeout(timer); ok(); }; s.onerror = function () { clearTimeout(timer); if (s.parentNode) s.parentNode.removeChild(s); no(new Error('script_load_failed: ' + src)); }; document.head.appendChild(s); }); };
+  function isNetworkError(e) {
+    var m = String(e && (e.message || e.name || e.code) || e || '');
+    return !!(navigator && navigator.onLine === false) || /failed to fetch|network request failed|networkerror|load failed|err_network|connection (?:refused|reset|timed out)|script_load_(?:failed|timeout)/i.test(m);
+  }
+  function retryableError(e) {
+    var status = Number(e && (e.status || e.statusCode));
+    return isNetworkError(e) || status >= 500 || status === 429;
+  }
+  function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+  async function loadSupabase() {
+    if (window.supabase && window.supabase.createClient) return;
+    var urls = [
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',
+      'https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'
+    ], last;
+    for (var i = 0; i < urls.length; i++) {
+      try {
+        await load(urls[i]);
+        if (window.supabase && window.supabase.createClient) return;
+        throw new Error('supabase_global_missing');
+      } catch (e) { last = e; }
+    }
+    throw last || new Error('supabase_load_failed');
+  }
   var loadImg = function (src, cors) {
     return new Promise(function (ok) {
       var i = new Image();
@@ -120,16 +144,29 @@
   }
 
   async function ensureProfile(u) {
-    var p = await A.sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
-    if (p.data) return p.data;
-    var m = u.user_metadata || {};
-    var base = (u.email || 'user').split('@')[0];
-    var nm = clean(m.display_name || m.full_name || m.name || base);
-    if (nm.length < 2) nm = 'User';
-    var hd = (base.replace(/\W/g, '_') + '_' + u.id.slice(0, 4)).toLowerCase().slice(0, 20);
-    if (hd.length < 3) hd = 'user_' + u.id.slice(0, 4);
-    var q = await A.sb.from('profiles').upsert({ id: u.id, name: nm, handle: hd }).select().single();
-    return q.data;
+    var last;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        var p = await A.sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
+        if (p.error) throw p.error;
+        if (p.data) return p.data;
+        var m = u.user_metadata || {};
+        var base = (u.email || 'user').split('@')[0];
+        var nm = clean(m.display_name || m.full_name || m.name || base);
+        if (nm.length < 2) nm = 'User';
+        var hd = (base.replace(/\W/g, '_') + '_' + u.id.slice(0, 4)).toLowerCase().slice(0, 20);
+        if (hd.length < 3) hd = 'user_' + u.id.slice(0, 4);
+        var q = await A.sb.from('profiles').upsert({ id: u.id, name: nm, handle: hd }).select().single();
+        if (q.error) throw q.error;
+        if (q.data) return q.data;
+        throw new Error('profile_missing');
+      } catch (e) {
+        last = e;
+        if (attempt === 2 || !retryableError(e)) throw e;
+        await wait(500 * (attempt + 1));
+      }
+    }
+    throw last || new Error('profile_missing');
   }
 
   function applyToSite(p) {
@@ -240,6 +277,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitGate);
 
   function closeGate() {
+    offlineGateOpen = false;
     A.refreshLanguage = null;
     var el = document.getElementById('nxGate');
     if (el) el.remove();
@@ -258,7 +296,7 @@
     if (/otp_expired|token expired|expired otp/i.test(m)) return T.otpExpired;
     if (/invalid.*(otp|token)|otp.*invalid|token.*invalid|invalid_token/i.test(m)) return T.otpWrong;
     if (/email not confirmed|email_not_confirmed/i.test(m)) return T.confirmRequired;
-    if (/failed to fetch|network|load failed/i.test(m)) return T.net;
+    if (isNetworkError(e)) return T.net;
     if (/email_registered/.test(m)) return T.emailExists;
     if (/username_taken|name_taken|already registered|already been registered|duplicate|23505/i.test(m) || (e && e.code === '23505')) return T.taken;
     if (mode === 'login' || /invalid login/i.test(m)) return T.wrong;
@@ -266,6 +304,7 @@
   }
 
   function openGate(o) {
+    offlineGateOpen = false;
     o = o || {};
     var st = { signup: o.mode === 'signup', closable: !!o.closable, otp: false, otpEmail: '', resendUntil: 0, resendTimer: null, changedFromOtpEmail: '', formData: {} };
     var el = gateEl();
@@ -489,6 +528,7 @@
   }
 
   function openOfflineGate() {
+    offlineGateOpen = true;
     var el = gateEl();
     el.onkeydown = null;
     A.refreshLanguage = function () { draw(); };
@@ -508,12 +548,16 @@
         b.disabled = true; b.classList.add('is-load'); err.textContent = '';
         try {
           await connect();
+          A.failed = false;
+          renderAccount();
         } catch (e) {
-          err.textContent = T.stillOffline;
+          err.textContent = isNetworkError(e) ? T.stillOffline : T.fail;
           b.disabled = false; b.classList.remove('is-load');
         }
       };
       el.querySelector('#nxgGuest').onclick = function () {
+        offlineGateOpen = false;
+        A.failed = false;
         ss.set(GUEST_KEY, '1');
         var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
         el.classList.add('is-out');
@@ -646,12 +690,15 @@
   var sbWait = null, hooked = false;
 
   async function connect() {
-    sbWait = (async function () {
-      if (!window.supabase) await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
-      if (!A.sb) A.sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } });
-    })();
+    if (!sbWait) {
+      sbWait = (async function () {
+        await loadSupabase();
+        if (!A.sb) A.sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } });
+      })().catch(function (e) { sbWait = null; throw e; });
+    }
     await sbWait;
     var r = await A.sb.auth.getSession();
+    if (r.error) throw r.error;
     if (!hooked) {
       hooked = true;
       A.sb.auth.onAuthStateChange(async function (ev, s) {
@@ -685,10 +732,11 @@
         await finishLogin();
         return new Promise(function () {});
       }
+      A.failed = false;
       closeGate();
       return;
     }
-    if (!document.getElementById('nxGate')) openGate({ mode: 'login' });
+    if (offlineGateOpen || !document.getElementById('nxGate')) openGate({ mode: 'login' });
   }
 
   A.ready = (async function () {
@@ -696,15 +744,20 @@
     var guestFlag = ss.get(GUEST_KEY) === '1';
     if (root.classList.contains('nx-gate') && !guestFlag) openGate({ mode: 'login' });
     await connect();
-  })().catch(function () {
+  })().catch(function (e) {
     A.failed = true;
     A.session = null;
     A.profile = null;
-    openOfflineGate();
+    if (isNetworkError(e)) openOfflineGate();
+    else {
+      openGate({ mode: 'login' });
+      var msg = document.getElementById('nxgE');
+      if (msg) msg.textContent = T.fail;
+    }
   });
 
   addEventListener('online', function () {
-    if (ss.get(GUEST_KEY) === '1' && !A.session) A.reconnect();
+    if (offlineGateOpen || A.failed || (ss.get(GUEST_KEY) === '1' && !A.session)) A.reconnect();
   });
 
   A.reconnect = async function () {
