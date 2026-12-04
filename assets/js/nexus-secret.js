@@ -81,13 +81,13 @@
       settle(5, function () {
         stage = 1;
         count = 0;
-        flash(document.querySelector('.hm-st.s2'));
+        flash(document.getElementById('uname'));
         arm();
       });
       return;
     }
 
-    if (stage === 1 && t.closest('.hm-st.s2')) {
+    if (stage === 1 && t.closest('.top a.user')) {
       e.preventDefault();
       e.stopImmediatePropagation();
       clearTimeout(tIdle);
@@ -102,6 +102,11 @@
     }
 
     if (stage === 2) {
+      if (t.closest('.top a.user')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
       if (bottomHit(t)) {
         e.preventDefault();
         e.stopImmediatePropagation();
