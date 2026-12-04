@@ -233,9 +233,9 @@ html[dir=rtl] .ch-send svg{transform:scaleX(-1)}
 @media(prefers-reduced-motion:reduce){.ch-rxs.ch-new{animation:none}.ch-main,.ch-tg,.ch-tg::after{transition:none}.ch-spin,.ch-neon.is-load svg{animation:none}}
 
 html:not(.nx-chat-on) #nav a[data-v="chat"],html:not(.nx-chat-on) #v-chat{display:none!important}
-@keyframes nxFlash{0%,100%{opacity:1;text-shadow:none}12%,52%,92%{opacity:.12}32%,72%{opacity:1;text-shadow:0 0 10px #2cf3ea,0 0 22px #2cf3ea}}
+@keyframes nxFlash{0%,100%{opacity:1;text-shadow:none}12%,52%,92%{opacity:.12}32%,72%{opacity:1;text-shadow:0 0 10px #2cf3ea,0 0 22px #2cf3ea;box-shadow:0 0 0 3px #2cf3ea,0 0 22px #2cf3ea}}
 .nx-flash{animation:nxFlash 1.2s ease-in-out 1}
-.hm-st.s1,.top a.user,.side-profile{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.hm-st,.side-profile{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .ch-top{position:relative}
 .ch-selbar{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--card);z-index:3}
 .ch-selbar[hidden]{display:none}
