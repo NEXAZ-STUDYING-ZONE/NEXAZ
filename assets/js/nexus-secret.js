@@ -64,11 +64,11 @@
   }
 
   function bottomHit(t) {
-    return sideVisible() ? t.closest('.side-profile') : t.closest('.top a.user #av, .top a.user .av');
+    return sideVisible() ? t.closest('.side-profile') : t.closest('.hm-st.s3');
   }
 
   function bottomFlash() {
-    return sideVisible() ? document.getElementById('sideName') : document.getElementById('av');
+    return sideVisible() ? document.getElementById('sideName') : document.querySelector('.hm-st.s3');
   }
 
   document.addEventListener('click', function (e) {
@@ -81,13 +81,13 @@
       settle(5, function () {
         stage = 1;
         count = 0;
-        flash(document.getElementById('uname'));
+        flash(document.querySelector('.hm-st.s2'));
         arm();
       });
       return;
     }
 
-    if (stage === 1 && t.closest('.top a.user')) {
+    if (stage === 1 && t.closest('.hm-st.s2')) {
       e.preventDefault();
       e.stopImmediatePropagation();
       clearTimeout(tIdle);
@@ -113,7 +113,6 @@
         });
         return;
       }
-      if (t.closest('.top a.user')) reset();
     }
   }, true);
 

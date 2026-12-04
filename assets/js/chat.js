@@ -559,6 +559,10 @@
     booted = true;
     me = A.profile;
     S = fresh();
+    hid = {
+      ids: {},
+      clr: {}
+    };
     S.names[me.id] = me.name;
     S.avs[me.id] = me.avatar || null;
     try {
@@ -665,6 +669,10 @@
     (q.data || []).forEach(function (x) {
       if (!S.last[x.room_id]) S.last[x.room_id] = x;
     });
+    await loadClears();
+    await loadHides(Object.keys(S.last).map(function (k) {
+      return S.last[k].id;
+    }));
     await loadNames((q.data || []).map(function (x) {
       return x.sender;
     }));
@@ -1175,6 +1183,9 @@
       if (q.error) throw q.error;
       if (S.active !== r) return;
       S.msgs = (q.data || []).reverse();
+      await loadHides(S.msgs.map(function (m) {
+        return m.id;
+      }));
       var mem = await sb.from('members').select('user_id').eq('room_id', r.id);
       S.others = Math.max(1, (mem.data || []).length - 1);
       S.mem = (mem.data || []).map(function (x) {
@@ -1434,34 +1445,37 @@
     T.style.height = Math.max(44, Math.min(T.scrollHeight, 120)) + 'px';
     T.style.overflowY = T.scrollHeight > 120 ? 'auto' : 'hidden';
   }
-  var hid = null,
-    hidFor = null;
-  function hLoad() {
-    if (hid && me && hidFor === me.id) return hid;
-    hidFor = me ? me.id : null;
-    try {
-      hid = JSON.parse(localStorage.getItem('nx.chat.hide.' + hidFor)) || {};
-    } catch (e) {
-      hid = {};
-    }
-    if (!hid.ids) hid.ids = {};
-    if (!hid.clr) hid.clr = {};
-    return hid;
-  }
-  function hSave() {
-    try {
-      localStorage.setItem('nx.chat.hide.' + hidFor, JSON.stringify(hid));
-    } catch (e) {}
-  }
+  var hid = {
+    ids: {},
+    clr: {}
+  };
   function hidden(m) {
     if (!me || !m || typeof m.id !== 'number') return false;
-    var h = hLoad(),
-      c = h.clr[m.room_id || (S.active && S.active.id)];
-    return !!(h.ids[m.id] || c && m.id <= c);
+    var c = hid.clr[m.room_id || S.active && S.active.id];
+    return !!(hid.ids[m.id] || c && m.id <= c);
   }
   function visLast(rid) {
     var l = S.last[rid];
     return l && hidden(l) ? null : l;
+  }
+  async function loadClears() {
+    var r = await sb.from('chat_clears').select('room_id,upto');
+    if (r.error) return;
+    hid.clr = {};
+    (r.data || []).forEach(function (x) {
+      hid.clr[x.room_id] = x.upto;
+    });
+  }
+  async function loadHides(ids) {
+    ids = ids.filter(function (id) {
+      return typeof id === 'number';
+    });
+    if (!ids.length) return;
+    var r = await sb.from('message_hides').select('message_id').in('message_id', ids);
+    if (r.error) return;
+    (r.data || []).forEach(function (x) {
+      hid.ids[x.message_id] = 1;
+    });
   }
   function selMark() {
     var box = $('#chM'),
@@ -1532,17 +1546,30 @@
     md.querySelector('#dn').onclick = function () {
       md.remove();
     };
-    md.querySelector('#dm').onclick = function () {
+    md.querySelector('#dm').onclick = async function () {
       md.remove();
-      var h = hLoad();
-      list.forEach(function (m) {
-        h.ids[m.id] = 1;
+      var ids = list.map(function (m) {
+        return m.id;
+      }).filter(function (x) {
+        return typeof x === 'number';
       });
-      hSave();
+      ids.forEach(function (id) {
+        hid.ids[id] = 1;
+      });
       selEnd();
       drawMsgs();
       drawList();
-      toast(L.sxDone);
+      var r = await sb.rpc('hide_messages', {
+        p_ids: ids
+      });
+      if (r.error) {
+        ids.forEach(function (id) {
+          delete hid.ids[id];
+        });
+        drawMsgs();
+        drawList();
+        toast(L.fail);
+      } else toast(L.sxDone);
     };
     var da = md.querySelector('#da');
     if (da) da.onclick = async function () {
@@ -1579,17 +1606,13 @@
     md.querySelector('#cn').onclick = function () {
       md.remove();
     };
-    md.querySelector('#cy').onclick = function () {
+    md.querySelector('#cy').onclick = async function () {
       md.remove();
-      var top = 0;
-      S.msgs.forEach(function (m) {
-        if (typeof m.id === 'number' && m.id > top) top = m.id;
+      var r2 = await sb.rpc('clear_chat', {
+        p_room: r.id
       });
-      var l = S.last[r.id];
-      if (l && typeof l.id === 'number' && l.id > top) top = l.id;
-      var h = hLoad();
-      h.clr[r.id] = top;
-      hSave();
+      if (r2.error) return toast(L.fail);
+      await loadClears();
       selEnd();
       drawMsgs();
       drawList();
