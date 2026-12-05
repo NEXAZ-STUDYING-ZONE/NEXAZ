@@ -32,16 +32,24 @@
         aurora: 'assets/img/scene-aurora.webp',
         sunset: 'assets/img/scene-sunset.webp'
     };
+    const oggOk = (() => {
+        try {
+            return !!new Audio().canPlayType('audio/ogg; codecs="opus"');
+        } catch (e) {
+            return false;
+        }
+    })();
     const SND = {
         space: 'assets/audio/deep-space.mp3',
-        lofi: 'assets/audio/calm-lofi.mp3',
-        fire: 'assets/audio/warm-fireplace.mp3',
-        rain: 'assets/audio/soft-rain.mp3',
-        ocean: 'assets/audio/ocean-waves.mp3'
+        lofi: oggOk ? 'assets/audio/calm-lofi.ogg' : 'assets/audio/calm-lofi.mp3',
+        fire: oggOk ? 'assets/audio/warm-fireplace.ogg' : 'assets/audio/warm-fireplace.mp3',
+        rain: oggOk ? 'assets/audio/soft-rain.ogg' : 'assets/audio/soft-rain.mp3',
+        ocean: oggOk ? 'assets/audio/ocean-waves.ogg' : 'assets/audio/ocean-waves.mp3'
     };
     const P = window.NXPRE = {
         url: {},
-        imgs: []
+        imgs: [],
+        oggOk: oggOk
     };
     const lite = () => {
         const c = navigator.connection || {};

@@ -4780,12 +4780,19 @@
                     if (typeof saStop === 'function') saStop()
                 }
 
+                const SND_OGG = (window.NXPRE && typeof NXPRE.oggOk === 'boolean') ? NXPRE.oggOk : (() => {
+                    try {
+                        return !!new Audio().canPlayType('audio/ogg; codecs="opus"');
+                    } catch (e) {
+                        return false;
+                    }
+                })();
                 const SND_SRC = {
-                    lofi: 'assets/audio/calm-lofi.mp3',
-                    rain: 'assets/audio/soft-rain.mp3',
+                    lofi: SND_OGG ? 'assets/audio/calm-lofi.ogg' : 'assets/audio/calm-lofi.mp3',
+                    rain: SND_OGG ? 'assets/audio/soft-rain.ogg' : 'assets/audio/soft-rain.mp3',
                     space: 'assets/audio/deep-space.mp3',
-                    ocean: 'assets/audio/ocean-waves.mp3',
-                    fire: 'assets/audio/warm-fireplace.mp3'
+                    ocean: SND_OGG ? 'assets/audio/ocean-waves.ogg' : 'assets/audio/ocean-waves.mp3',
+                    fire: SND_OGG ? 'assets/audio/warm-fireplace.ogg' : 'assets/audio/warm-fireplace.mp3'
                 };
                 let sa = null;
                 const saStop = () => {
